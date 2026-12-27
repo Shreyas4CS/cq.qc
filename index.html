@@ -241,13 +241,14 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
      <p class="soft small" id="pInfo"></p>
      <div class="row" id="pOff"><button class="btn" id="pBle">Connect by Bluetooth</button><button class="btn alt" id="pSer">Connect by serial port</button></div>
      <div class="row" id="pOn" hidden><button class="btn" id="pTest">Print a test label</button><button class="btn alt" id="pBye">Disconnect</button></div>
+     <label class="f">Print darkness<select data-k="tone"><option value="6">Light</option><option value="8">Normal</option><option value="12">Dark</option><option value="15">Darkest</option></select></label>
+     <p class="soft small" id="toneTip"></p>
      <details><summary>Printer settings</summary><div class="pset" id="pSet">
       <label class="f all">Printer language<select data-k="lang"><option value="tspl">Label printer (TSPL)</option><option value="esc">Receipt printer (ESC/POS)</option></select></label>
       <label class="f">Gap between stickers (mm)<input data-k="gap" type="number" min="0" max="10" step="0.5"></label>
-      <label class="f">Darkness (1 to 15)<input data-k="dark" type="number" min="1" max="15"></label>
       <label class="f">Move print right (mm)<input data-k="shift" type="number" min="-5" max="5" step="0.5"></label>
-      <label class="f">Serial speed<select data-k="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
-      <p class="soft small all">If the test prints random letters or nothing, change the printer language and test again. Gap and darkness apply to TSPL only.</p>
+      <label class="f all">Serial speed<select data-k="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+      <p class="soft small all">If the test prints random letters or nothing, change the printer language and test again. The gap applies to TSPL only.</p>
      </div></details>
     </div>
     </div>
@@ -408,7 +409,8 @@ function labelCanvas(id, link) {                          // QR code on the left
   var tx = x + q + 1.8 * K, tw = W - tx - 1.5 * K, fs = 7 * K; g.textBaseline = 'alphabetic';
   g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; fs = Math.min(fs, fs * tw / g.measureText(id).width); g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; g.fillText(id, tx, H / 2 + fs * .2);
   g.font = '700 ' + 2.3 * K + 'px Arial, Helvetica, sans-serif'; g.fillText('Scan to see', tx, H / 2 + fs * .2 + 3.6 * K, tw); g.fillText('QC result', tx, H / 2 + fs * .2 + 6.3 * K, tw);
-  return c;
+  var p = g.getImageData(0, 0, W, H), i; for (i = 0; i < p.data.length; i += 4) p.data[i] = p.data[i + 1] = p.data[i + 2] = p.data[i] < 128 ? 0 : 255;      // pure black only: gray edges print faint
+  g.putImageData(p, 0, 0); return c;
 }
 function label(id, link) { return labelCanvas(id, link).toDataURL('image/png'); }
 function labelOf(b) { return label(b.id); }
@@ -483,7 +485,7 @@ $('numF').onsubmit = function (e) { e.preventDefault(); askNext(Math.floor(+$('n
 $('num1').onclick = function () { askNext(1); };
 
 /* ---------- Direct printing: Bluetooth (BLE) or serial port ---------- */
-var PR = { link: null, name: '', set: { lang: 'tspl', gap: 2, dark: 8, shift: 0, baud: '9600' } };
+var PR = { link: null, name: '', set: { lang: 'tspl', gap: 2, tone: '12', shift: 0, baud: '9600' } };
 try { Object.assign(PR.set, JSON.parse(keep('qcPrinter') || '{}')); } catch (e) {}
 // the print services used by common small thermal printers; the browser only opens services listed here
 var BLE = [0x18f0, 0xff00, 0xffe0, 0xfff0, 0xae30, 0xfee7, 0xffb0, 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
@@ -492,6 +494,7 @@ function drawPrinter() {
   var on = !!PR.link; $('pOff').hidden = on; $('pOn').hidden = !on; $('winTip').hidden = on;
   $('pTag').className = 'tag ' + (on ? 'done' : 'wait'); $('pTag').textContent = on ? 'Connected' : 'Not connected';
   $('pBle').disabled = !navigator.bluetooth; $('pSer').disabled = !navigator.serial;
+  $('toneTip').textContent = on ? 'Darker labels print a little slower. Print a test label after each change.' : 'Works after you connect the printer here. In the normal print window, set darkness in Windows: Printers, your printer, Printing preferences.';
   $('pInfo').textContent = on ? PR.name + '. Print buttons now send labels straight to it.' : !navigator.bluetooth && !navigator.serial ? 'This browser cannot connect to a printer. Use Chrome or Edge on a computer, or Chrome on Android.' : 'Until you connect, Print opens the normal print window.';
 }
 function lost(link) { if (PR.link === link) { PR.link = null; drawPrinter(); toast('The printer disconnected', 1); } }
@@ -528,9 +531,9 @@ function dots(id, W) {                                       // the same label a
 }
 function bytes(parts) { var t = new TextEncoder(), a = parts.map(function (p) { return typeof p === 'string' ? t.encode(p) : p; }), n = 0, o = new Uint8Array(a.reduce(function (s, p) { return s + p.length; }, 0)); a.forEach(function (p) { o.set(p, n); n += p.length; }); return o; }
 function toPrinter(id) {
-  var k = PR.set, m = dots(id, k.lang === 'esc' ? 384 : 352);
-  if (k.lang === 'esc') return bytes([[27, 64], [29, 118, 48, 0, m.w, 0, m.h, 0], m.d, [29, 12]]);      // picture, then move to the next sticker
-  return bytes(['SIZE 44 mm,20 mm\r\nGAP ' + (+k.gap || 0) + ' mm,0 mm\r\nDENSITY ' + (+k.dark || 8) + '\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\nBITMAP 0,0,' + m.w + ',' + m.h + ',0,', m.d.map(function (v) { return ~v; }), '\r\nPRINT 1,1\r\n']);
+  var k = PR.set, tone = +k.tone || 12, m = dots(id, k.lang === 'esc' ? 384 : 352);
+  if (k.lang === 'esc') return bytes([[27, 64], tone > 8 ? [27, 55, 7, tone > 12 ? 200 : 140, 2] : [], [29, 118, 48, 0, m.w, 0, m.h, 0], m.d, [29, 12]]);      // picture, then move to the next sticker
+  return bytes(['SIZE 44 mm,20 mm\r\nGAP ' + (+k.gap || 0) + ' mm,0 mm\r\nSPEED ' + (tone > 8 ? 2 : 3) + '\r\nDENSITY ' + tone + '\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\nBITMAP 0,0,' + m.w + ',' + m.h + ',0,', m.d.map(function (v) { return ~v; }), '\r\nPRINT 1,1\r\n']);
 }
 var J = null;                                             // the running or stopped print job
 function drawJob(t, p) { $('job').hidden = false; $('jobT').textContent = t; $('jobP').textContent = p; $('jobB').style.width = J.at / J.ids.length * 100 + '%'; $('jobGo').hidden = J.on; $('jobX').textContent = J.on ? 'Stop' : 'Close'; }
@@ -553,7 +556,7 @@ $('pBle').onclick = function () { connect(openBle); };
 $('pSer').onclick = function () { connect(openSerial); };
 $('pTest').onclick = function () { startJob(['TEST']); };
 $('pBye').onclick = async function () { if (J && J.on) return toast('Labels are still printing. Press Stop first.', 1); var l = PR.link; PR.link = null; drawPrinter(); try { await l.close(); } catch (e) {} };
-$('pSet').querySelectorAll('[data-k]').forEach(function (i) { i.value = PR.set[i.dataset.k]; i.onchange = function () { if (!i.checkValidity() || i.value === '') { i.value = PR.set[i.dataset.k]; return toast('That value is out of range', 1); } PR.set[i.dataset.k] = i.value; keep('qcPrinter', JSON.stringify(PR.set)); }; });
+$('prn').querySelectorAll('[data-k]').forEach(function (i) { i.value = PR.set[i.dataset.k]; i.onchange = function () { if (!i.checkValidity() || i.value === '') { i.value = PR.set[i.dataset.k]; return toast('That value is out of range', 1); } PR.set[i.dataset.k] = i.value; keep('qcPrinter', JSON.stringify(PR.set)); }; });
 window.addEventListener('beforeunload', function (e) { if (J && J.on) e.preventDefault(); });
 drawPrinter();
 
