@@ -10,7 +10,7 @@
 // Optional: put a PIN here, e.g. '4821', and the page will ask for it once per phone/laptop.
 const PIN = '';
 
-// Optional: a second PIN, needed only to change kit items or the box number.
+// Optional: a second PIN, needed only to change kit items or the box number, or to delete boxes.
 const ADMIN_PIN = '';
 
 // Used only the first time, to fill the "Kit Parts" tab. After that, edit items in the Admin page.
@@ -24,15 +24,31 @@ const FIRST_PARTS = [
 
 const FONT = 'Lexend';           // font for every tab in the sheet
 const ID_PREFIX = 'CQ';          // barcodes look like CQ001, CQ002 ...
-const TAB = { boxes: 'Boxes', log: 'QC Log', checks: 'Part Checks', parts: 'Kit Parts' };
+const TAB = { summary: 'Summary', boxes: 'Boxes', log: 'QC Log', checks: 'Part Checks', parts: 'Kit Parts', deleted: 'Deleted boxes' };
 const HEAD = {
-  boxes:  ['Box ID', 'Box name', 'Created', 'QC status', 'Parts OK', 'Parts total', 'Missing / failed', 'Checked by', 'QC time', 'Remarks', 'App data (do not edit)'],
-  log:    ['QC time', 'Box ID', 'Box name', 'Result', 'Parts OK', 'Parts total', 'Missing / failed', 'Checked by', 'Remarks'],
+  boxes:  ['Box ID', 'Box name', 'Created', 'QC status', 'Parts OK', 'Parts total', 'Missing parts', 'Checked by', 'QC time', 'Remarks', 'App data (do not edit)'],
+  log:    ['QC time', 'Box ID', 'Box name', 'Result', 'Parts OK', 'Parts total', 'Missing parts', 'Checked by', 'Remarks'],
   checks: ['QC time', 'Box ID', 'Box name', 'Component', 'Needed', 'OK', 'Not OK', 'Checked by'],
-  parts:  ['Component', 'Quantity in one kit']
+  parts:  ['Component', 'Quantity in one kit'],
+  deleted: ['Box ID', 'Box name', 'Created', 'QC status', 'Parts OK', 'Parts total', 'Missing parts', 'Checked by', 'QC time', 'Remarks', 'App data (do not edit)', 'Deleted on']
 };
 const STATUS = { wait: 'WAITING', done: 'QC DONE', not: 'NOT DONE' };
-const COLOR  = { wait: '#fff3cd', done: '#c9f0dc', not: '#fbd5d3' };
+// strong = the status cell, soft = the rest of the row, ink = text
+const COLOR = {
+  wait: { strong: '#ffd666', soft: '#fff8e1', ink: '#6b4600' },
+  done: { strong: '#5fd3a0', soft: '#e8f8f0', ink: '#064d33' },
+  not:  { strong: '#f58a84', soft: '#fdeceb', ink: '#7d1511' },
+  head: '#17204d', blue: '#2b43e0', blueSoft: '#e6eaff', line: '#d5dbeb', gray: '#59628a'
+};
+// Column widths, centred columns, date columns and tab colour of each tab
+const LOOK = {
+  boxes:   { width: [90, 180, 150, 120, 90, 90, 240, 130, 150, 240, 120], mid: [1, 4, 5, 6], time: [3, 9], tab: '#2b43e0' },
+  log:     { width: [150, 90, 180, 120, 90, 90, 240, 130, 240], mid: [2, 4, 5, 6], time: [1], tab: '#0a7d53' },
+  checks:  { width: [150, 90, 180, 160, 80, 80, 80, 130], mid: [2, 5, 6, 7], time: [1], tab: '#0a7d53' },
+  parts:   { width: [220, 170], mid: [2], time: [], tab: '#ff8c00' },
+  deleted: { width: [90, 180, 150, 120, 90, 90, 240, 130, 150, 240, 120, 150], mid: [1, 4, 5, 6], time: [3, 9, 12], tab: '#59628a' }
+};
+const LOOK_VERSION = '2';        // a new number restyles the whole sheet the next time the page is opened
 
 /** Opening the /exec link in a browser only shows that the script is running. */
 function doGet() {
@@ -53,22 +69,28 @@ function doPost(e) {
 
 /** Adds the "Kit QC" menu to the Google Sheet, next to Help. Reload the Sheet to see it. */
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Kit QC').addItem('Create sheet tabs', 'createTabs').addToUi();
+  SpreadsheetApp.getUi().createMenu('Kit QC')
+    .addItem('Create or restyle tabs', 'createTabs')
+    .addItem('Refresh summary', 'refreshSummary')
+    .addToUi();
 }
 
-/** The menu button: creates any missing tabs and says when it is done. */
+/** Keeps the Summary right when someone edits the Boxes tab by hand. */
+function onEdit(e) {
+  if (e && e.range && e.range.getSheet().getName() === TAB.boxes) refreshSummary();
+}
+
+/** The menu button: creates any missing tabs, applies the colors and says when it is done. */
 function createTabs() {
   setup();
-  SpreadsheetApp.getUi().alert('Ready. The tabs are: ' + Object.keys(TAB).map(function (k) { return TAB[k]; }).join(', '));
+  SpreadsheetApp.getUi().alert('Ready. Open the Summary tab to see all results.');
 }
 
-/** Run this once from the editor: it asks for permission and creates the tabs. */
+/** Creates the tabs and applies the design. Keeps all data. */
 function setup() {
-  Object.keys(TAB).forEach(function (key) {
-    const sh = getTab_(key);
-    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).setFontFamily(FONT);
-  });
-  PropertiesService.getScriptProperties().setProperty('font', FONT);
+  ['boxes', 'log', 'checks', 'parts'].forEach(function (key) { getTab_(key); style_(key); });
+  refreshSummary();
+  PropertiesService.getScriptProperties().setProperty('look', LOOK_VERSION);
 }
 
 /** Every request from the webpage goes through this function. Always returns JSON text. */
@@ -76,8 +98,8 @@ function api(action, json, pin) {
   try {
     if (PIN && String(pin || '') !== String(PIN)) return JSON.stringify({ ok: false, needPin: true, error: 'Wrong PIN' });
     const p = JSON.parse(json || '{}');
-    if ((action === 'saveParts' || action === 'setNext') && ADMIN_PIN && String(p.adminPin || '') !== String(ADMIN_PIN)) return JSON.stringify({ ok: false, needAdmin: true, error: 'Wrong admin PIN' });
-    const actions = { load: load_, get: get_, create: create_, saveQc: saveQc_, saveParts: saveParts_, setNext: setNext_ };
+    if (['saveParts', 'setNext', 'remove'].indexOf(action) >= 0 && ADMIN_PIN && String(p.adminPin || '') !== String(ADMIN_PIN)) return JSON.stringify({ ok: false, needAdmin: true, error: 'Wrong admin PIN' });
+    const actions = { load: load_, get: get_, create: create_, saveQc: saveQc_, saveParts: saveParts_, setNext: setNext_, remove: remove_ };
     if (!Object.prototype.hasOwnProperty.call(actions, action)) throw new Error('Unknown action');
     if (action === 'get') return JSON.stringify({ ok: true, data: get_(p) });
     // one save at a time, so two phones never get the same box number
@@ -85,6 +107,7 @@ function api(action, json, pin) {
     lock.waitLock(20000);
     try {
       const data = actions[action](p);
+      if (action !== 'load') try { refreshSummary(); } catch (e) { console.error(e); }      // the save itself already worked
       SpreadsheetApp.flush();
       return JSON.stringify({ ok: true, data: data });
     } finally { lock.releaseLock(); }
@@ -95,9 +118,9 @@ function api(action, json, pin) {
 
 // ---------- actions ----------
 function load_() {
-  if (PropertiesService.getScriptProperties().getProperty('font') !== FONT) setup();   // fixes the font of older tabs once
+  if (PropertiesService.getScriptProperties().getProperty('look') !== LOOK_VERSION) setup();   // styles older sheets once
   const boxes = readBoxes_();
-  return { parts: readParts_(), boxes: boxes, next: lastNo_(boxes) + 1 };
+  return { parts: readParts_(), boxes: boxes, next: lastNo_(boxes) + 1, sheet: SpreadsheetApp.getActiveSpreadsheet().getName() };
 }
 
 /** Highest box number used so far, also counting boxes whose rows were deleted. */
@@ -121,6 +144,24 @@ function setNext_(p) {
   return load_();
 }
 
+/** Deletes boxes from the Boxes tab. A copy goes to the hidden "Deleted boxes" tab. QC history stays. */
+function remove_(p) {
+  const want = {}; (p.ids || []).forEach(function (id) { want[cleanId_(id)] = true; });
+  const sh = getTab_('boxes'), all = readBoxes_(), gone = all.filter(function (b) { return want[b.id]; });
+  if (!gone.length) throw new Error('These boxes are no longer in the sheet. Press Refresh.');
+  const raw = sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.boxes.length).getValues(), now = new Date();
+  append_('deleted', gone.map(function (b) { return raw[b.row - 2].concat([now]); }));
+  PropertiesService.getScriptProperties().setProperty('lastNo', String(lastNo_(all)));      // deleted numbers are not used again
+  if (sh.getMaxRows() - 1 <= gone.length) sh.insertRowsAfter(sh.getMaxRows(), 100);         // Sheets must keep one empty row
+  for (let end = gone.length - 1; end >= 0;) {                                              // from the bottom, in blocks
+    let start = end;
+    while (start > 0 && gone[start - 1].row === gone[start].row - 1) start--;
+    sh.deleteRows(gone[start].row, end - start + 1);
+    end = start - 1;
+  }
+  return load_();
+}
+
 function get_(p) {
   const id = cleanId_(p.id);
   const box = readBoxes_().filter(function (b) { return b.id === id; })[0];
@@ -133,7 +174,6 @@ function create_(p) {
   const name = text_(p.name, 24) || 'CognoQuest Box';
   const count = Math.floor(Number(p.count));
   if (!(count >= 1 && count <= 100)) throw new Error('Make 1 to 100 boxes at a time');
-  const sh = getTab_('boxes');
   const props = PropertiesService.getScriptProperties();
   const last = lastNo_(readBoxes_());                      // a number is reused only after a reset
   const total = readParts_().reduce(function (n, x) { return n + x.qty; }, 0);
@@ -143,8 +183,7 @@ function create_(p) {
     rows.push([id, name + ' ' + no, now, STATUS.wait, 0, total, '', '', '', '', '']);
     made.push(id);
   }
-  const at = append_('boxes', rows);
-  sh.getRange(at, 4, rows.length, 1).setBackground(COLOR.wait);
+  append_('boxes', rows);
   props.setProperty('lastNo', String(last + count));
   return readBoxes_().filter(function (b) { return made.indexOf(b.id) >= 0; });
 }
@@ -172,7 +211,6 @@ function saveQc_(p) {
   append_('log', [[now, id, box.name, STATUS[st], ok, total, miss, by, remarks]]);
   append_('checks', checks);
   sh.getRange(box.row, 4, 1, 8).setValues([[STATUS[st], ok, total, miss, by, now, remarks, JSON.stringify(items)]]).setFontFamily(FONT);
-  sh.getRange(box.row, 4).setBackground(COLOR[st]);
   return get_({ id: id });
 }
 
@@ -205,23 +243,101 @@ function getTab_(key) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(TAB[key]);
   if (sh) return sh;
-  sh = ss.insertSheet(TAB[key]);
-  const h = HEAD[key];
-  sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).setFontFamily(FONT);
-  sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#17204d').setFontColor('#ffffff');
-  sh.setFrozenRows(1);
-  const time = { boxes: [3, 9], log: [1], checks: [1], parts: [] }[key];
-  time.forEach(function (c) {
-    sh.getRange(2, c, sh.getMaxRows() - 1, 1).setNumberFormat('dd-mmm-yyyy hh:mm');
-    sh.setColumnWidth(c, 140);
-  });
+  sh = ss.insertSheet(TAB[key], ss.getSheets().length);
   if (key === 'parts') sh.getRange(2, 1, FIRST_PARTS.length, 2).setValues(FIRST_PARTS);
-  if (key === 'boxes') { sh.setColumnWidth(2, 170); sh.hideColumns(11); }
+  style_(key);
+  if (key === 'deleted') sh.hideSheet();
   return sh;
+}
+
+/** Applies the design of one tab: header, widths and colors that follow the status. */
+function style_(key) {
+  const sh = getTab_(key), h = HEAD[key], look = LOOK[key], rows = sh.getMaxRows();
+  sh.getRange(1, 1, rows, sh.getMaxColumns()).setFontFamily(FONT).setVerticalAlignment('middle');
+  sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setFontSize(11).setBackground(COLOR.head).setFontColor('#ffffff').setWrap(true);
+  sh.setRowHeight(1, 40).setFrozenRows(1);
+  sh.setTabColor(look.tab);
+  look.width.forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  look.mid.forEach(function (c) { sh.getRange(1, c, rows, 1).setHorizontalAlignment('center'); });
+  look.time.forEach(function (c) { sh.getRange(2, c, rows - 1, 1).setNumberFormat('dd-mmm-yyyy hh:mm').setHorizontalAlignment('left'); });
+  if (key === 'boxes' || key === 'deleted') sh.hideColumns(11);
+  const rules = [];
+  function rule(formula, range, bg, ink, bold) {
+    rules.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formula).setBackground(bg).setFontColor(ink).setBold(!!bold).setRanges([range]).build());
+  }
+  if (key === 'boxes' || key === 'log') ['wait', 'done', 'not'].forEach(function (s) {      // the first matching rule wins
+    const f = '=$D2="' + STATUS[s] + '"';
+    sh.getRange(2, 4, rows - 1, 1).setBackground(null);                                     // removes the old fixed colors
+    rule(f, sh.getRange(2, 4, rows - 1, 1), COLOR[s].strong, COLOR[s].ink, true);
+    rule(f, sh.getRange(2, 1, rows - 1, h.length), COLOR[s].soft, '#141b3c');
+  });
+  if (key === 'checks') {
+    rule('=$G2>0', sh.getRange(2, 7, rows - 1, 1), COLOR.not.strong, COLOR.not.ink, true);
+    rule('=$G2>0', sh.getRange(2, 1, rows - 1, h.length), COLOR.not.soft, '#141b3c');
+    rule('=$A2<>""', sh.getRange(2, 1, rows - 1, h.length), COLOR.done.soft, '#141b3c');
+  }
+  if (key === 'parts') rule('=$A2<>""', sh.getRange(2, 1, rows - 1, 2), '#fff3e0', '#141b3c');
+  sh.setConditionalFormatRules(rules);
+}
+
+/** Rebuilds the Summary tab: totals, progress, missing parts and boxes to fix. */
+function refreshSummary() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), boxes = readBoxes_(), W = 6;      // column A is a margin
+  const n = { wait: 0, done: 0, not: 0 }; boxes.forEach(function (b) { n[b.status]++; });
+  const pct = boxes.length ? Math.floor(n.done / boxes.length * 100) : 0, bar = Math.round(pct / 4);
+  const fix = boxes.filter(function (b) { return b.status === 'not'; }), parts = {};
+  fix.forEach(function (b) { b.items.forEach(function (x) {
+    const m = x.ticks.filter(function (t) { return !t; }).length; if (!m) return;
+    const k = x.name; parts[k] = parts[k] || [0, 0]; parts[k][0] += m; parts[k][1]++;
+  }); });
+  const v = [], bg = [], ink = [], size = [], bold = [], mid = [];
+  // one line of the page; colors may be one value or one per cell
+  function line(cells, back, color, px, strong, align) {
+    const at = function (x, i, none) { return Array.isArray(x) ? (x[i] || none) : (x || none); };
+    const a = [], b = [], c = [];
+    for (let i = 0; i < W; i++) { a.push(i && cells[i - 1] !== undefined ? cells[i - 1] : ''); b.push(i ? at(back, i - 1, '#ffffff') : '#ffffff'); c.push(i ? at(color, i - 1, '#141b3c') : '#141b3c'); }
+    v.push(a); bg.push(b); ink.push(c); size.push(Array(W).fill(px || 10)); bold.push(Array(W).fill(strong ? 'bold' : 'normal')); mid.push(Array(W).fill(align || 'left'));
+  }
+  const tz = ss.getSpreadsheetTimeZone(), five = function (x) { return Array(5).fill(x); };
+  line(['CognoQuest Kit QC'], five(COLOR.head), '#ffffff', 18, true);
+  line(['Updated ' + Utilities.formatDate(new Date(), tz, 'dd MMM yyyy, h:mm a')], five(COLOR.head), '#c5ccef');
+  line([]);
+  const tileBg = [COLOR.blueSoft, COLOR.wait.strong, COLOR.done.strong, COLOR.not.strong, COLOR.blue], tileInk = [COLOR.blue, COLOR.wait.ink, COLOR.done.ink, COLOR.not.ink, '#ffffff'];
+  line(['All boxes', 'Waiting', 'QC done', 'Not done', 'Finished'], tileBg, tileInk, 11, true, 'center');
+  line([boxes.length, n.wait, n.done, n.not, pct / 100], tileBg, tileInk, 28, true, 'center');
+  line([]);
+  line([new Array(bar + 1).join('█') + new Array(26 - bar).join('░') + '  ' + n.done + ' of ' + boxes.length + ' boxes are QC done'], '', '#0a7d53', 12, true);
+  line([]);
+  line(['Parts missing now'], '', COLOR.head, 14, true);
+  const names = Object.keys(parts).sort(function (a, b) { return parts[b][0] - parts[a][0]; });
+  if (names.length) {
+    line(['Part', 'Pieces missing', 'Boxes affected'], [COLOR.head, COLOR.head, COLOR.head], '#ffffff', 10, true);
+    names.slice(0, 40).forEach(function (k) { line([k, parts[k][0], parts[k][1]], [COLOR.not.soft, COLOR.not.soft, COLOR.not.soft]); });
+  } else line(['No missing parts'], [COLOR.done.soft, COLOR.done.soft, COLOR.done.soft], COLOR.done.ink);
+  line([]);
+  line(['Boxes to fix'], '', COLOR.head, 14, true);
+  if (fix.length) {
+    line(['Box ID', 'Box name', 'Missing parts', 'Checked by', 'QC time'], five(COLOR.head), '#ffffff', 10, true);
+    fix.slice(-50).reverse().forEach(function (b) { line([b.id, b.name, b.missing || b.remarks || 'See remarks', b.by, b.time], five(COLOR.not.soft)); });
+    if (fix.length > 50) line(['and ' + (fix.length - 50) + ' more in the Boxes tab'], '', COLOR.gray);
+  } else line(['No boxes to fix'], [COLOR.done.soft, COLOR.done.soft, COLOR.done.soft], COLOR.done.ink);
+
+  let sh = ss.getSheetByName(TAB.summary);
+  if (!sh) {
+    sh = ss.insertSheet(TAB.summary, 0);
+    sh.setTabColor(COLOR.head).setHiddenGridlines(true).setColumnWidth(1, 24);
+    [150, 170, 230, 150, 150].forEach(function (w, i) { sh.setColumnWidth(i + 2, w); });
+    sh.setRowHeight(1, 46).setRowHeight(5, 58);
+  }
+  sh.clear();
+  sh.getRange(9, 6, v.length - 8, 1).setNumberFormat('@');      // keeps the QC time exactly as written
+  sh.getRange(1, 1, v.length, W).setValues(v).setBackgrounds(bg).setFontColors(ink).setFontSizes(size).setFontWeights(bold).setHorizontalAlignments(mid)
+    .setFontFamily(FONT).setVerticalAlignment('middle');
+  sh.getRange(5, 6).setNumberFormat('0%');
 }
 function append_(key, rows) {
   const sh = getTab_(key), at = sh.getLastRow() + 1, more = at + rows.length - 1 - sh.getMaxRows();
-  if (more > 0) sh.insertRowsAfter(sh.getMaxRows(), more + 200);      // the tab is full: add empty rows
+  if (more > 0) { sh.insertRowsAfter(sh.getMaxRows(), more + 200); style_(key); }      // the tab is full: add empty rows
   sh.getRange(at, 1, rows.length, rows[0].length).setValues(rows).setFontFamily(FONT);
   return at;
 }

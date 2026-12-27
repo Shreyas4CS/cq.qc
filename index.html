@@ -50,6 +50,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none;bo
 .list{display:grid;gap:10px}
 .box{background:var(--card);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center}
 .box .n{font-weight:600;overflow-wrap:anywhere}.box .m{color:var(--bad)}
+.box.pick{grid-template-columns:auto minmax(0,1fr) auto auto}.box.pick:has(:checked){box-shadow:inset 0 0 0 2px var(--blue)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}.ck input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--blue);margin:0 4px}
 .empty{padding:34px 20px;text-align:center;color:var(--soft);background:var(--card);border-radius:var(--r)}
 .filters{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}
 .filters button{min-height:44px;padding:0 16px;border-radius:12px;background:#fff;white-space:nowrap;color:var(--soft)}.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -57,6 +59,9 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none;bo
 .label{width:100%;max-width:440px;display:block;border-radius:8px;border:1px solid var(--line);background:#fff}
 .labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .labels figure{margin:0;background:#fff;border-radius:14px;padding:12px;display:grid;gap:10px}
+/* Google Sheet status */
+.conn{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;min-height:44px;margin:0 0 18px auto;padding:6px 14px;border-radius:12px;font-size:.875rem;text-align:left}
+.conn i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}.conn b{font-weight:600}.conn span{overflow-wrap:anywhere}
 /* printer */
 details summary{cursor:pointer;font-weight:500;font-size:.92rem;min-height:44px;display:flex;align-items:center;color:var(--blue)}
 .pset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px;align-items:end}.pset .all{grid-column:1/-1}
@@ -120,7 +125,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
  .app{display:block}.side{position:fixed;z-index:5;inset:auto 0 0;height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.brand,.side .logo{display:none}
  .nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav button{flex-direction:column;gap:2px;justify-content:center;font-size:.76rem;min-height:56px;padding:0}
  main{padding:20px 16px 110px}.two{grid-template-columns:minmax(0,1fr)}h1{font-size:1.4rem}
- .box{grid-template-columns:minmax(0,1fr) auto}.box .acts{grid-column:1/-1}.box .acts .btn{flex:1}
+ .box{grid-template-columns:minmax(0,1fr) auto}.box.pick{grid-template-columns:auto minmax(0,1fr) auto}.box .acts{grid-column:1/-1}.box .acts .btn{flex:1}
  dialog{margin:auto auto 0;border-radius:22px 22px 0 0}.toast{bottom:96px}.job{right:16px;bottom:88px}.stat{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -192,6 +197,8 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
  <main>
   <div class="demo" id="demo" hidden><b>Preview only.</b> Nothing is saved here. Open the Vercel link to use your Google Sheet.</div>
 
+  <button class="conn wait" id="conn" title="Check the connection again"><i></i><span id="connT" role="status"></span></button>
+
   <section id="v-scan">
    <div class="head"><h1>Scan a box</h1><p class="soft">Scan the sticker to open its checklist.</p></div>
    <div class="two">
@@ -251,7 +258,8 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
 
   <section id="v-boxes" hidden>
    <div class="head row"><h1 class="grow">Boxes</h1><button class="btn alt sm" id="refresh">Refresh</button><button class="btn sm" id="printList">Print these labels</button></div>
-   <div class="stack"><input id="find" type="search" placeholder="Search name or code" aria-label="Search boxes"><div class="filters" id="filters"></div><div class="list" id="list"></div></div>
+   <div class="stack"><input id="find" type="search" placeholder="Search name or code" aria-label="Search boxes"><div class="filters" id="filters"></div>
+    <div class="row" id="pickBar"><label class="ck grow"><input type="checkbox" id="pickAll"><span id="pickT"></span></label><button class="btn bad sm" id="del" hidden></button></div><div class="list" id="list"></div></div>
   </section>
 
   <section id="v-parts" hidden>
@@ -270,7 +278,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
 
 <dialog id="qc" aria-labelledby="qcT"></dialog>
 <dialog id="pin"><form class="qb" id="pinF"><h2 id="pinH"></h2><input id="pinI" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN"><button class="btn">Continue</button><button type="button" class="btn alt" id="pinX">Cancel</button></form></dialog>
-<dialog id="reset" aria-labelledby="rsT"><div class="qb"><h2 id="rsT"></h2><p id="rsP"></p><div class="row"><button class="btn alt grow" id="rsNo">Cancel</button><button class="btn bad grow" id="rsYes">Move old boxes and reset</button></div></div></dialog>
+<dialog id="reset" aria-labelledby="rsT"><div class="qb"><h2 id="rsT"></h2><p id="rsP"></p><div class="row"><button class="btn alt grow" id="rsNo">Cancel</button><button class="btn bad grow" id="rsYes"></button></div></div></dialog>
 <div class="job" id="job" hidden role="status"><div class="row"><b class="grow" id="jobT"></b><button class="btn alt sm" id="jobGo" hidden>Continue</button><button class="btn bad sm" id="jobX">Stop</button></div><div class="prog"><i id="jobB"></i></div><p class="soft small" id="jobP"></p></div>
 <div class="busy" id="busy" hidden role="status"><div id="busyT"></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -278,7 +286,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
 
 <script>
 var $ = function (id) { return document.getElementById(id); };
-var S = { parts: [], boxes: [], next: 1, filter: 'all', made: [], view: 'scan' };
+var S = { sel: {}, parts: [], boxes: [], next: 1, filter: 'all', made: [], view: 'scan' };
 var ST = { wait: 'Waiting', done: 'QC done', not: 'Not done' };
 // The Apps Script web app link (ends in /exec). Change it here if you ever make a new deployment.
 var API = 'https://script.google.com/macros/s/AKfycbym_rLKoOgYrP-0MlnX0ZZzA6X4fsWjvPH9SNm8vAgpVdQzTXj05CJ1Ij6IC0Uwno_luw/exec';
@@ -292,6 +300,13 @@ function toast(msg, bad) { $('toast').textContent = msg; $('toast').className = 
 function busy(t) { $('busy').hidden = !t; $('busyT').textContent = t || ''; if (t) (document.querySelector('dialog[open]') || document.body).appendChild($('busy')); }
 
 /* ---------- Google Sheets connection ---------- */
+var sheetName = '';
+function conn(state) {                                    // set only from real answers of the Google Sheet
+  var t = { ok: ['done', 'Google Sheet connected', (sheetName ? sheetName + ', ' : '') + 'checked at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })],
+    bad: ['not', 'Google Sheet not connected', 'Tap to try again'], pin: ['wait', 'PIN needed', 'Tap to enter it'],
+    load: ['wait', 'Connecting to Google Sheet…', ''], demo: ['wait', 'Preview only', 'No Google Sheet connected'] }[state];
+  $('conn').className = 'conn ' + t[0]; $('connT').innerHTML = '<b>' + t[1] + '</b>' + (t[2] ? '<br>' + esc(t[2]) : '');
+}
 var pin = keep('qcPin');
 function send(action, data) {
   return new Promise(function (ok, no) {
@@ -299,13 +314,13 @@ function send(action, data) {
     // sent as plain text on purpose: Apps Script cannot answer the browser's extra check for JSON requests
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data || {}, pin: pin }) })
       .then(function (x) { return x.json(); })
-      .then(function (r) { if (r.ok) return ok(r.data); var e = new Error(r.error); e.needPin = r.needPin; e.needAdmin = r.needAdmin; no(e); })
-      .catch(function () { no(new Error('No answer from Google Sheets. Check the internet, then press Refresh in Boxes to see if it was saved.')); });
+      .then(function (r) { if (r.ok && r.data.sheet) sheetName = r.data.sheet; conn(r.needPin ? 'pin' : 'ok'); if (r.ok) return ok(r.data); var e = new Error(r.error); e.needPin = r.needPin; e.needAdmin = r.needAdmin; no(e); })
+      .catch(function () { conn('bad'); no(new Error('No answer from Google Sheets. Check the internet, then press Refresh in Boxes to see if it was saved.')); });
   });
 }
 var adminPin = '';                                       // kept only until the page is closed
 async function call(action, data, text) {
-  if (action === 'saveParts' || action === 'setNext') data.adminPin = adminPin;
+  if (action === 'saveParts' || action === 'setNext' || action === 'remove') data.adminPin = adminPin;
   for (;;) {
     busy(text);
     try { return await send(action, data); }
@@ -323,7 +338,8 @@ var P = { next: 1, parts: [['ESP32', 2], ['Battery', 6], ['Motor', 4], ['Motor d
 function preview(a, d) {
   var b = P.boxes.find(function (x) { return x.id === String(d.id).toUpperCase(); });
   if (a === 'setNext') { if (P.boxes.some(function (x) { return +x.id.slice(2) >= d.next; })) P.boxes = []; P.next = d.next; }
-  if (a === 'load' || a === 'setNext') return JSON.parse(JSON.stringify(P));
+  if (a === 'remove') P.boxes = P.boxes.filter(function (x) { return d.ids.indexOf(x.id) < 0; });
+  if (a === 'load' || a === 'setNext' || a === 'remove') return JSON.parse(JSON.stringify(P));
   if (a === 'saveParts') return (P.parts = d.parts);
   if (a === 'create') { var out = []; for (var i = 0; i < d.count; i++) { var n = P.next++;
     b = { id: 'CQ' + String(n).padStart(3, '0'), name: d.name + ' ' + n, status: 'wait', ok: 0, total: P.parts.reduce(function (s, x) { return s + x.qty; }, 0), missing: '', by: '', time: '', remarks: '', items: [] };
@@ -376,11 +392,15 @@ function shown() { var q = $('find').value.trim().toLowerCase(); return S.boxes.
 function draw() {
   $('stats').innerHTML = ['wait', 'done', 'not'].map(function (s) { return '<button class="stat ' + s + '" data-f="' + s + '"><b>' + count(s) + '</b><span class="small">' + ST[s] + '</span></button>'; }).join('');
   $('filters').innerHTML = [['all', 'All ' + S.boxes.length]].concat(['wait', 'done', 'not'].map(function (s) { return [s, ST[s] + ' ' + count(s)]; })).map(function (x) { return '<button data-f="' + x[0] + '" aria-pressed="' + (S.filter === x[0]) + '">' + x[1] + '</button>'; }).join('');
-  $('list').innerHTML = shown().map(function (b) { return '<div class="box"><div><div class="n">' + esc(b.name) + '</div><div class="small soft">' + esc(b.id) + (b.status === 'wait' ? '' : ' · ' + b.ok + ' of ' + b.total + ' OK · ' + esc(b.by) + ' · ' + esc(b.time)) + '</div>' + (b.missing ? '<div class="small m">Not OK: ' + esc(b.missing) + '</div>' : '') +
+  $('list').innerHTML = shown().map(function (b) { return '<div class="box pick"><label class="ck"><input type="checkbox" data-pick="' + esc(b.id) + '" aria-label="Select ' + esc(b.id) + '"' + (S.sel[b.id] ? ' checked' : '') + '></label><div><div class="n">' + esc(b.name) + '</div><div class="small soft">' + esc(b.id) + (b.status === 'wait' ? '' : ' · ' + b.ok + ' of ' + b.total + ' OK · ' + esc(b.by) + ' · ' + esc(b.time)) + '</div>' + (b.missing ? '<div class="small m">Not OK: ' + esc(b.missing) + '</div>' : '') +
     '</div><span class="tag ' + b.status + '">' + ST[b.status] + '</span><div class="row acts"><button class="btn sm" data-open="' + esc(b.id) + '">Checklist</button><button class="btn alt sm" data-print="' + esc(b.id) + '">Print</button></div></div>'; }).join('') ||
     '<div class="empty">' + (S.boxes.length ? 'No boxes match this search.' : 'No boxes yet. Make the first one in Labels.') + '</div>';
-  preLabel();
+  drawPick(); preLabel();
 }
+function picked() { return shown().filter(function (b) { return S.sel[b.id]; }); }
+function many(n) { return n + (n === 1 ? ' box' : ' boxes'); }
+function drawPick() { var n = picked().length, all = shown().length; $('pickBar').hidden = !all; $('pickAll').checked = n && n === all; $('pickAll').indeterminate = n > 0 && n < all;
+  $('pickT').textContent = n ? many(n) + ' selected' : 'Select all ' + all; $('del').hidden = !n; $('del').textContent = 'Delete ' + many(n); $('printList').textContent = n ? 'Print selected' : 'Print these labels'; }
 function boxId(n) { return 'CQ' + String(n).padStart(3, '0'); }
 function topNo() { return S.boxes.reduce(function (m, b) { return Math.max(m, +b.id.replace(/\D/g, '') || 0); }, 0); }
 function preLabel() { if (S.view !== 'labels') return; $('prev').src = label(boxId(S.next)); if (document.activeElement !== $('numI')) $('numI').value = S.next; }
@@ -391,8 +411,15 @@ $('stats').onclick = function (e) { var b = e.target.closest('button'); if (b) {
 $('filters').onclick = function (e) { var b = e.target.closest('button'); if (b) { S.filter = b.dataset.f; draw(); } };
 $('find').oninput = draw;
 $('list').onclick = function (e) { var d = e.target.dataset; if (d.open) openBox(d.open); if (d.print) printLabels([byId(d.print)]); };
-$('printList').onclick = function () { printLabels(shown().reverse()); };
-$('refresh').onclick = load;
+$('printList').onclick = function () { var p = picked(); printLabels((p.length ? p : shown()).reverse()); };
+$('list').onchange = function (e) { var id = e.target.dataset.pick; if (!id) return; if (e.target.checked) S.sel[id] = true; else delete S.sel[id]; drawPick(); };
+$('pickAll').onchange = function () { var on = this.checked; S.sel = {}; if (on) shown().forEach(function (b) { S.sel[b.id] = true; }); draw(); };
+$('del').onclick = function () { var ids = picked().map(function (b) { return b.id; }), done = picked().filter(function (b) { return b.status === 'done'; }).length;
+  confirmBox('Delete ' + many(ids.length) + '?', 'They are removed from this list and from the Boxes tab in your Google Sheet, and their stickers stop working.' + (done ? ' ' + done + ' of them passed QC.' : '') + ' A copy is kept in the hidden "Deleted boxes" tab.', 'Delete ' + many(ids.length), async function () {
+    try { var d = await call('remove', { ids: ids }, 'Deleting from Google Sheets…'); S.sel = {}; S.boxes = d.boxes; S.next = d.next; S.made = []; $('made').hidden = true; draw(); toast(many(ids.length) + ' deleted'); } catch (x) { toast(oldScript(x), 1); } }); };
+$('refresh').onclick = load; $('conn').onclick = load;
+window.addEventListener('offline', function () { if (live) conn('bad'); });
+window.addEventListener('online', function () { if (live && loaded && !document.querySelector('dialog[open]')) load(); });
 $('make').onsubmit = async function (e) { e.preventDefault();
   try { var r = await call('create', { name: $('mName').value.trim(), count: +$('mCount').value }, 'Creating boxes…'); S.made = r.map(function (b) { return b.id; }); S.boxes = S.boxes.concat(r); S.next = topNo() + 1; draw();
     $('made').hidden = false; $('madeT').textContent = r.length + (r.length > 1 ? ' labels ready' : ' label ready');
@@ -404,14 +431,14 @@ $('printMade').onclick = function () { printLabels(S.made.map(byId)); };
 /* box number */
 async function setNext(n, archive) {
   try { var d = await call('setNext', { next: n, archive: !!archive }, 'Saving to Google Sheets…'); S.parts = d.parts; S.boxes = d.boxes; S.next = d.next; S.made = []; $('made').hidden = true; $('numI').blur(); draw(); toast('The next box is ' + boxId(S.next)); }
-  catch (x) { toast(x.message === 'Unknown action' ? 'Paste the new Code.gs in Apps Script and deploy a new version first.' : x.message, 1); }
+  catch (x) { toast(oldScript(x), 1); }
 }
+function oldScript(x) { return x.message === 'Unknown action' ? 'Paste the new Code.gs in Apps Script and deploy a new version first.' : x.message; }
+function confirmBox(title, text, yes, go) { $('rsT').textContent = title; $('rsP').textContent = text; $('rsYes').textContent = yes; $('rsYes').onclick = function () { $('reset').close(); go(); }; $('reset').showModal(); $('rsNo').focus(); }
 function askNext(n) {
   if (!(n >= 1 && n <= 99999)) return toast('Enter a number from 1 to 99999', 1);
   if (n > topNo()) return setNext(n);
-  $('rsT').textContent = 'Start again from ' + boxId(n) + '?';
-  $('rsP').textContent = 'All ' + S.boxes.length + ' boxes in the list move to a backup tab in your Google Sheet, and the list starts empty. Throw away old stickers from ' + boxId(n) + ' up: new boxes will get the same numbers.';
-  $('rsYes').onclick = function () { $('reset').close(); setNext(n, true); }; $('reset').showModal();
+  confirmBox('Start again from ' + boxId(n) + '?', 'All ' + many(S.boxes.length) + ' in the list move to a backup tab in your Google Sheet, and the list starts empty. Throw away old stickers from ' + boxId(n) + ' up: new boxes will get the same numbers.', 'Move old boxes and reset', function () { setNext(n, true); });
 }
 $('rsNo').onclick = function () { $('reset').close(); };
 $('numF').onsubmit = function (e) { e.preventDefault(); askNext(Math.floor(+$('numI').value)); };
@@ -580,7 +607,7 @@ $('photo').onchange = async function () { var f = this.files[0]; this.value = ''
   try { var r = await (await detector()).detect(await createImageBitmap(f)); busy(); if (!r.length) throw new Error('No barcode found. Hold the phone closer and try again.'); beep(); openBox(r[0].rawValue); } catch (e) { busy(); toast(e.message, 1); } };
 $('typed').onsubmit = function (e) { e.preventDefault(); openBox($('code').value); };
 
-async function load() { try { var d = await call('load', {}, 'Loading from Google Sheets…'); S.parts = d.parts; S.boxes = d.boxes; S.next = d.next || topNo() + 1; draw(); if (S.view === 'parts') show('parts'); } catch (e) { toast(e.message, 1); } }
+async function load() { conn(live ? 'load' : 'demo'); try { var d = await call('load', {}, 'Loading from Google Sheets…'); S.parts = d.parts; S.boxes = d.boxes; S.next = d.next || topNo() + 1; draw(); if (S.view === 'parts') show('parts'); } catch (e) { if (live) conn('bad'); toast(e.message, 1); } }
 
 /* ---------- Landing page ---------- */
 var loaded = false, H = P.parts.map(function (x) { return { name: x.name, ticks: Array(x.qty).fill(true) }; });
