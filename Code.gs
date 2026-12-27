@@ -10,7 +10,7 @@
 // Optional: put a PIN here, e.g. '4821', and the page will ask for it once per phone/laptop.
 const PIN = '';
 
-// Optional: a second PIN, needed only to change kit items in the Admin page.
+// Optional: a second PIN, needed only to change kit items or the box number.
 const ADMIN_PIN = '';
 
 // Used only the first time, to fill the "Kit Parts" tab. After that, edit items in the Admin page.
@@ -76,8 +76,8 @@ function api(action, json, pin) {
   try {
     if (PIN && String(pin || '') !== String(PIN)) return JSON.stringify({ ok: false, needPin: true, error: 'Wrong PIN' });
     const p = JSON.parse(json || '{}');
-    if (action === 'saveParts' && ADMIN_PIN && String(p.adminPin || '') !== String(ADMIN_PIN)) return JSON.stringify({ ok: false, needAdmin: true, error: 'Wrong admin PIN' });
-    const actions = { load: load_, get: get_, create: create_, saveQc: saveQc_, saveParts: saveParts_ };
+    if ((action === 'saveParts' || action === 'setNext') && ADMIN_PIN && String(p.adminPin || '') !== String(ADMIN_PIN)) return JSON.stringify({ ok: false, needAdmin: true, error: 'Wrong admin PIN' });
+    const actions = { load: load_, get: get_, create: create_, saveQc: saveQc_, saveParts: saveParts_, setNext: setNext_ };
     if (!Object.prototype.hasOwnProperty.call(actions, action)) throw new Error('Unknown action');
     if (action === 'get') return JSON.stringify({ ok: true, data: get_(p) });
     // one save at a time, so two phones never get the same box number
@@ -96,7 +96,29 @@ function api(action, json, pin) {
 // ---------- actions ----------
 function load_() {
   if (PropertiesService.getScriptProperties().getProperty('font') !== FONT) setup();   // fixes the font of older tabs once
-  return { parts: readParts_(), boxes: readBoxes_() };
+  const boxes = readBoxes_();
+  return { parts: readParts_(), boxes: boxes, next: lastNo_(boxes) + 1 };
+}
+
+/** Highest box number used so far, also counting boxes whose rows were deleted. */
+function lastNo_(boxes) {
+  return boxes.reduce(function (m, b) { return Math.max(m, Number(b.id.replace(/\D/g, '')) || 0); },
+    Number(PropertiesService.getScriptProperties().getProperty('lastNo')) || 0);
+}
+
+/** Sets the number of the next box. Going back to a used number moves the old boxes to a backup tab. */
+function setNext_(p) {
+  const next = Math.floor(Number(p.next));
+  if (!(next >= 1 && next <= 99999)) throw new Error('Enter a number from 1 to 99999');
+  const used = readBoxes_().reduce(function (m, b) { return Math.max(m, Number(b.id.replace(/\D/g, '')) || 0); }, 0);
+  if (next <= used) {
+    if (!p.archive) throw new Error('Box numbers up to ' + used + ' are in use. Press Refresh in Boxes and try again.');
+    const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    getTab_('boxes').setName('Boxes until ' + Utilities.formatDate(new Date(), tz, 'dd MMM yyyy HH.mm.ss'));
+    SpreadsheetApp.flush();
+  }
+  PropertiesService.getScriptProperties().setProperty('lastNo', String(next - 1));
+  return load_();
 }
 
 function get_(p) {
@@ -113,8 +135,7 @@ function create_(p) {
   if (!(count >= 1 && count <= 100)) throw new Error('Make 1 to 100 boxes at a time');
   const sh = getTab_('boxes');
   const props = PropertiesService.getScriptProperties();
-  let last = Number(props.getProperty('lastNo')) || 0;      // numbers are never used twice
-  readBoxes_().forEach(function (b) { last = Math.max(last, Number(b.id.replace(/\D/g, '')) || 0); });
+  const last = lastNo_(readBoxes_());                      // a number is reused only after a reset
   const total = readParts_().reduce(function (n, x) { return n + x.qty; }, 0);
   const now = new Date(), rows = [], made = [];
   for (let i = 1; i <= count; i++) {
