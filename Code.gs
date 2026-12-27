@@ -51,6 +51,17 @@ function doPost(e) {
   return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
 }
 
+/** Adds the "Kit QC" menu to the Google Sheet, next to Help. Reload the Sheet to see it. */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Kit QC').addItem('Create sheet tabs', 'createTabs').addToUi();
+}
+
+/** The menu button: creates any missing tabs and says when it is done. */
+function createTabs() {
+  setup();
+  SpreadsheetApp.getUi().alert('Ready. The tabs are: ' + Object.keys(TAB).map(function (k) { return TAB[k]; }).join(', '));
+}
+
 /** Run this once from the editor: it asks for permission and creates the tabs. */
 function setup() {
   Object.keys(TAB).forEach(function (key) {
