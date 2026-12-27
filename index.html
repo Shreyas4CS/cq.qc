@@ -39,8 +39,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none;bo
 .cam{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink);aspect-ratio:4/3;display:grid;place-items:center;color:#fff}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cam .idle{display:grid;gap:14px;justify-items:center;text-align:center;padding:20px}
-.bars{width:190px;height:70px;opacity:.9;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 7px,#fff 7px 13px,transparent 13px 16px,#fff 16px 18px,transparent 18px 24px)}
-.aim{position:absolute;left:8%;right:8%;top:30%;height:40%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(15,21,50,.45)}
+.bars{width:104px;height:104px;border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.aim{position:absolute;left:50%;top:50%;height:66%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(15,21,50,.45)}
 .camhint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.9rem}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{border-radius:14px;padding:14px;text-align:left}.stat b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -105,6 +105,11 @@ select{font:inherit;color:inherit}
 @media(prefers-reduced-motion:no-preference){.stick i{animation:sweep 1.3s .5s ease-in-out}@keyframes sweep{0%{left:0;opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}}
 @media(max-width:900px){.hgrid,.found{grid-template-columns:minmax(0,1fr)}.hgrid{padding-top:36px;padding-bottom:48px}.try{max-width:470px;width:100%}.steps{grid-template-columns:minmax(0,1fr)}.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.lsec{padding-top:52px}}
 @media(max-width:480px){.tryrow{display:grid;gap:4px}.hero .btn.inv,.hero .btn.ghost{flex:1}.ltop b{display:none}.logo{width:165px}}
+#numF .btn{white-space:nowrap;min-width:max-content;padding:0 12px}
+/* public result page, opened by the QR sticker */
+.pub{max-width:520px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}.pub .logo{margin:4px 0}
+.verdict{border-radius:var(--r);padding:22px 20px}.verdict b{display:block;font-size:1.7rem;line-height:1.15;font-weight:700;letter-spacing:-.02em}.verdict p{margin-top:6px}
+.pub dl{margin:0;display:grid;gap:12px}.pub dl div{display:flex;justify-content:space-between;gap:16px}.pub dt{color:var(--soft)}.pub dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 /* QC popup */
 dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(640px,100%);max-width:100%;max-height:min(92vh,900px);max-height:min(92dvh,900px);border-radius:22px;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(15,21,50,.6)}
@@ -142,11 +147,11 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   <div class="wrap hgrid">
    <div>
     <h1>Know every part is in the box</h1>
-    <p class="lead">Put a barcode sticker on each CognoQuest kit, scan it, and tick off the parts. The result is saved to your Google Sheet.</p>
+    <p class="lead">Put a QR sticker on each CognoQuest kit, scan it, and tick off the parts. Anyone can scan the sticker later to see the result.</p>
     <div class="row"><button class="btn inv" data-go="scan">Scan a box</button><button class="btn ghost" data-go="labels">Make labels</button></div>
    </div>
    <div class="try">
-    <div class="stick"><img id="hLabel" alt="Sample box sticker with a barcode and the number CQ012"><i></i></div>
+    <div class="stick"><img id="hLabel" alt="Sample box sticker with a QR code and the number CQ012"><i></i></div>
     <div class="row small" style="margin:14px 0 6px"><b class="grow">Sample box: tap to tick</b><span class="soft" id="hN"></span></div>
     <div class="prog"><i id="hBar"></i></div>
     <div id="hParts" style="margin-top:6px"></div>
@@ -159,7 +164,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
    <h2>From sticker to checked box</h2>
    <ol class="steps">
     <li><div class="pic roll" id="hRoll"></div><h3>1. Stick on a label</h3><p class="soft">Create up to 100 labels at a time. Each box gets its own number, on a 44 × 20 mm sticker.</p></li>
-    <li><div class="pic lens" id="hLens"></div><h3>2. Scan it</h3><p class="soft">Use a phone camera, a photo or a USB scanner. You can also type the number.</p></li>
+    <li><div class="pic lens" id="hLens"></div><h3>2. Scan it</h3><p class="soft">Use a phone camera, a photo or a USB scanner that reads QR codes. You can also type the number.</p></li>
     <li><div class="pic"><div class="chips" aria-hidden="true"><span class="chip on">✓ 1</span><span class="chip on">✓ 2</span><span class="chip">3</span></div></div><h3>3. Tick the parts</h3><p class="soft">Tick each piece you see, add your name, and save the box as done or not done.</p></li>
    </ol>
   </section>
@@ -182,6 +187,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   </section>
  </main>
 </div>
+<main class="pub" id="pub" hidden><span class="logo" role="img" aria-label="CognoSpace, Experiential Learning"></span><div id="pubB" class="stack" aria-live="polite"></div><button class="btn alt" id="pubGo">Staff: open the checklist</button></main>
 <div class="app" id="app" hidden>
  <aside class="side">
   <span class="logo" role="img" aria-label="CognoSpace, Experiential Learning"></span>
@@ -205,8 +211,8 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
     <div class="stack">
      <div class="cam" id="cam">
       <video id="video" playsinline muted hidden></video>
-      <div class="aim" id="aim" hidden></div><div class="camhint" id="camhint" hidden>Fit the whole barcode inside the frame</div>
-      <div class="idle" id="idle"><div class="bars"></div><button class="btn" id="start">Start camera</button></div>
+      <div class="aim" id="aim" hidden></div><div class="camhint" id="camhint" hidden>Fit the whole QR code inside the frame</div>
+      <div class="idle" id="idle"><img class="bars" id="idleQr" alt=""><button class="btn" id="start">Start camera</button></div>
      </div>
      <div class="row">
       <button class="btn alt sm" id="stop" hidden>Stop camera</button>
@@ -222,7 +228,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   </section>
 
   <section id="v-labels" hidden>
-   <div class="head"><h1>Make box labels</h1><p class="soft">Each box gets its own number and barcode. Label size 44 × 20 mm.</p></div>
+   <div class="head"><h1>Make box labels</h1><p class="soft">Each box gets its own number and QR code. Label size 44 × 20 mm.</p></div>
    <div class="two">
     <div class="stack">
     <form class="card stack" id="make">
@@ -245,7 +251,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
      </div></details>
     </div>
     </div>
-    <div class="card stack"><h2>Next label</h2><img class="label" id="prev" alt="Preview of the next label">
+    <div class="card stack"><h2>Next label</h2><img class="label" id="prev" alt="Preview of the next label"><p class="soft small" id="qrTo" style="overflow-wrap:anywhere"></p>
      <form class="stack" id="numF"><label class="f">Next box number<input id="numI" type="number" inputmode="numeric" min="1" max="99999" required></label>
       <div class="row"><button class="btn alt grow">Set number</button><button type="button" class="btn alt grow" id="num1">Reset to 1</button></div></form></div>
    </div>
@@ -344,7 +350,8 @@ function preview(a, d) {
   if (a === 'create') { var out = []; for (var i = 0; i < d.count; i++) { var n = P.next++;
     b = { id: 'CQ' + String(n).padStart(3, '0'), name: d.name + ' ' + n, status: 'wait', ok: 0, total: P.parts.reduce(function (s, x) { return s + x.qty; }, 0), missing: '', by: '', time: '', remarks: '', items: [] };
     P.boxes.push(b); out.push(b); } return JSON.parse(JSON.stringify(out)); }
-  if (!b) throw new Error('Barcode ' + d.id + ' is not in the sheet');
+  if (a === 'view') return b ? { id: b.id, found: true, name: b.name, status: b.status, ok: b.ok, total: b.total, time: b.time, parts: b.items.map(function (x) { return { name: x.name, ok: x.ticks.filter(Boolean).length, need: x.ticks.length }; }) } : { id: d.id, found: false };
+  if (!b) throw new Error('Box ' + d.id + ' is not in the sheet');
   if (a === 'saveQc') { b.items = d.items; b.status = d.result; b.by = d.by; b.remarks = d.remarks; b.time = 'just now'; b.ok = 0; b.total = 0; var m = [];
     d.items.forEach(function (x) { var g = x.ticks.filter(Boolean).length; b.ok += g; b.total += x.ticks.length; if (g < x.ticks.length) m.push(x.name + ' x' + (x.ticks.length - g)); }); b.missing = m.join(', '); }
   b = JSON.parse(JSON.stringify(b)); if (!b.items.length) b.items = P.parts.map(function (x) { return { name: x.name, ticks: Array(x.qty).fill(false) }; });
@@ -352,27 +359,58 @@ function preview(a, d) {
 }
 function put(b) { var i = S.boxes.findIndex(function (x) { return x.id === b.id; }); if (i < 0) S.boxes.push(b); else S.boxes[i] = b; draw(); }
 
-/* ---------- Barcode label: 44 x 20 mm, drawn at 24 dots per mm ---------- */
-var BARS = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
-function code128(t) {                                    // letters in set B, digits in pairs (set C) to stay short
-  var m = /^([A-Z]+)(\d+)$/.exec(t), v = [104], i;
-  if (m && m[2].length % 2 === 0) { for (i = 0; i < m[1].length; i++) v.push(m[1].charCodeAt(i) - 32); v.push(99); for (i = 0; i < m[2].length; i += 2) v.push(+m[2].substr(i, 2)); }
-  else for (i = 0; i < t.length; i++) v.push(t.charCodeAt(i) - 32);
-  var sum = v[0]; for (i = 1; i < v.length; i++) sum += v[i] * i;
-  v.push(sum % 103, 106);
-  return v.map(function (x) { return BARS[x]; }).join('');  // bar and space widths, starting with a bar
+/* ---------- QR label: 44 x 20 mm, drawn at 24 dots per mm ---------- */
+// The web address inside every QR code. Empty = the address this page is open on.
+// Printed stickers keep this address, so set your final one here if you use several, e.g. 'https://qc.example.com/'
+var SITE = '';
+function site() { return SITE || (live ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://your-site.vercel.app/'); }
+function boxLink(id) { return site() + '?box=' + encodeURIComponent(id); }
+function readCode(t) { t = String(t).trim(); var m = /[?&]box=([^&#\s]+)/i.exec(t); return m ? decodeURIComponent(m[1]) : t; }      // new QR link or old barcode
+function qr(text) {                                       // QR code, versions 1 to 6, error correction M; returns rows of 0 and 1
+  var d = new TextEncoder().encode(text), V = [[10, 1, 16], [16, 1, 28], [26, 1, 44], [18, 2, 32], [24, 2, 43], [16, 4, 27]];
+  var v = V.findIndex(function (x) { return x[1] * x[2] - 2 >= d.length; }); if (v < 0) throw new Error('The web address is too long for the QR code');
+  var ec = V[v][0], nb = V[v][1], k = V[v][2], n = 21 + v * 4, i, j, x, y, b;
+  var c = [64 | d.length >> 4], last = d.length & 15; for (i = 0; i < d.length; i++) { c.push(last << 4 | d[i] >> 4); last = d[i] & 15; } c.push(last << 4);
+  for (i = 0; c.length < nb * k; i++) c.push(i % 2 ? 17 : 236);
+  var E = [], L = []; for (i = 0, x = 1; i < 255; i++) { E[i] = E[i + 255] = x; L[x] = i; x <<= 1; if (x > 255) x ^= 285; }
+  function mul(p, q) { return p && q ? E[L[p] + L[q]] : 0; }
+  var G = [1]; for (i = 0; i < ec; i++) { G.push(0); for (j = G.length - 1; j > 0; j--) G[j] ^= mul(G[j - 1], E[i]); }
+  var D = [], R = []; for (b = 0; b < nb; b++) { D[b] = c.slice(b * k, b * k + k); var t = D[b].concat(Array(ec).fill(0)); for (i = 0; i < k; i++) { var f = t[i]; for (j = 0; j <= ec; j++) t[i + j] ^= mul(G[j], f); } R[b] = t.slice(k); }
+  var w = []; for (i = 0; i < k; i++) for (b = 0; b < nb; b++) w.push(D[b][i]); for (i = 0; i < ec; i++) for (b = 0; b < nb; b++) w.push(R[b][i]);
+  var M = Array.from({ length: n }, function () { return Array(n).fill(null); });
+  function square(cy, cx, r, dark) { for (var p = -r; p <= r; p++) for (var q = -r; q <= r; q++) if (M[cy + p] && cx + q >= 0 && cx + q < n) M[cy + p][cx + q] = dark(Math.max(Math.abs(p), Math.abs(q))) ? 1 : 0; }
+  [[3, 3], [3, n - 4], [n - 4, 3]].forEach(function (p) { square(p[0], p[1], 4, function (z) { return z !== 2 && z !== 4; }); });
+  if (v) square(n - 7, n - 7, 2, function (z) { return z !== 1; });
+  for (i = 8; i < n - 8; i++) M[6][i] = M[i][6] = i % 2 ? 0 : 1;
+  function format(m, k) { var f = k, h = k << 10, q; for (q = 14; q > 9; q--) if (h >> q & 1) h ^= 1335 << q - 10; f = (k << 10 | h) ^ 21522;
+    for (q = 0; q < 15; q++) { var on = f >> q & 1; m[q < 6 ? q : q < 8 ? q + 1 : n - 15 + q][8] = on; m[8][q < 8 ? n - 1 - q : q < 9 ? 7 : 14 - q] = on; } m[n - 8][8] = 1; }
+  format(M, 0);
+  var F = M.map(function (r) { return r.map(function (z) { return z !== null; }); }), at = 0, up = true;
+  for (x = n - 1; x > 0; x -= 2) { if (x === 6) x--; for (i = 0; i < n; i++) { y = up ? n - 1 - i : i; for (j = 0; j < 2; j++) if (!F[y][x - j]) { M[y][x - j] = (w[at >> 3] || 0) >> 7 - (at & 7) & 1; at++; } } up = !up; }
+  var K = [function (y, x) { return (y + x) % 2; }, function (y) { return y % 2; }, function (y, x) { return x % 3; }, function (y, x) { return (y + x) % 3; }, function (y, x) { return ((y >> 1) + Math.floor(x / 3)) % 2; },
+    function (y, x) { return y * x % 2 + y * x % 3; }, function (y, x) { return (y * x % 2 + y * x % 3) % 2; }, function (y, x) { return ((y + x) % 2 + y * x % 3) % 2; }];
+  var best = null, low = Infinity;
+  K.forEach(function (fn, k) {                            // use the pattern that is easiest to scan
+    var m = M.map(function (r, y) { return r.map(function (z, x) { return !F[y][x] && !fn(y, x) ? z ^ 1 : z; }); }), s = 0, dark = 0; format(m, k);
+    m.concat(m.map(function (r, y) { return m.map(function (q) { return q[y]; }); })).forEach(function (r) { var t = r.join('');
+      (t.match(/0{5,}|1{5,}/g) || []).forEach(function (z) { s += z.length - 2; }); s += 40 * (t.match(/(?=10111010000|00001011101)/g) || []).length; });
+    m.forEach(function (r, y) { r.forEach(function (z, x) { dark += z; if (y && x && z === m[y - 1][x] && z === r[x - 1] && z === m[y - 1][x - 1]) s += 3; }); });
+    s += 10 * Math.floor(Math.abs(dark / n / n - .5) * 20); if (s < low) { low = s; best = m; }
+  });
+  return best;
 }
-function labelCanvas(id) {                                    // only the barcode and the box number
+function drawQr(g, m, x, y, u) { m.forEach(function (r, i) { r.forEach(function (z, j) { if (z) g.fillRect(x + j * u, y + i * u, u, u); }); }); }
+function labelCanvas(id, link) {                          // QR code on the left, box number on the right
   var K = 24, W = 44 * K, H = 20 * K, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000';
-  var w = code128(id), n = 0, i; for (i = 0; i < w.length; i++) n += +w[i];
-  var u = [9, 6, 3].find(function (q) { return (n + 20) * q <= W; }) || 3;      // whole printer dots at 203 dpi = sharp bars
-  var x = Math.round((W - n * u) / 6) * 3; for (i = 0; i < w.length; i++) { if (i % 2 === 0) g.fillRect(x, 1.5 * K, w[i] * u, 11.5 * K); x += w[i] * u; }
-  g.font = '700 ' + 5.6 * K + 'px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillText(id, W / 2, 18.2 * K, W - 4 * K);
+  var m = qr(link || boxLink(id)), u = Math.floor(H / 3 / (m.length + 6)) * 3, q = m.length * u;      // whole printer dots at 203 dpi = sharp squares
+  var top = Math.round((H - q) / 6) * 3, x = 2 * K; drawQr(g, m, x, top, u);
+  var tx = x + q + 1.8 * K, tw = W - tx - 1.5 * K, fs = 7 * K; g.textBaseline = 'alphabetic';
+  g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; fs = Math.min(fs, fs * tw / g.measureText(id).width); g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; g.fillText(id, tx, H / 2 + fs * .2);
+  g.font = '700 ' + 2.3 * K + 'px Arial, Helvetica, sans-serif'; g.fillText('Scan to see', tx, H / 2 + fs * .2 + 3.6 * K, tw); g.fillText('QC result', tx, H / 2 + fs * .2 + 6.3 * K, tw);
   return c;
 }
-function label(id) { return labelCanvas(id).toDataURL('image/png'); }
+function label(id, link) { return labelCanvas(id, link).toDataURL('image/png'); }
 function labelOf(b) { return label(b.id); }
 async function printLabels(boxes) {
   if (!boxes.length) return toast('No labels to print', 1);
@@ -403,7 +441,7 @@ function drawPick() { var n = picked().length, all = shown().length; $('pickBar'
   $('pickT').textContent = n ? many(n) + ' selected' : 'Select all ' + all; $('del').hidden = !n; $('del').textContent = 'Delete ' + many(n); $('printList').textContent = n ? 'Print selected' : 'Print these labels'; }
 function boxId(n) { return 'CQ' + String(n).padStart(3, '0'); }
 function topNo() { return S.boxes.reduce(function (m, b) { return Math.max(m, +b.id.replace(/\D/g, '') || 0); }, 0); }
-function preLabel() { if (S.view !== 'labels') return; $('prev').src = label(boxId(S.next)); if (document.activeElement !== $('numI')) $('numI').value = S.next; }
+function preLabel() { if (S.view !== 'labels') return; $('prev').src = label(boxId(S.next)); $('qrTo').textContent = 'The QR code opens ' + boxLink(boxId(S.next)); if (document.activeElement !== $('numI')) $('numI').value = S.next; }
 var byId = function (id) { return S.boxes.find(function (b) { return b.id === id; }); };
 
 $('nav').onclick = function (e) { var b = e.target.closest('button'); if (b) { if (b.dataset.v === 'home') goHome(); else show(b.dataset.v); } };
@@ -484,7 +522,7 @@ async function openSerial() {
 }
 async function connect(open) { try { PR.link = await open(); drawPrinter(); toast('Printer connected. Print a test label first.'); } catch (e) { if (e.name !== 'NotFoundError') toast(e.message, 1); } }
 function dots(id, W) {                                       // the same label as on screen, 1 bit per printer dot (8 dots per mm)
-  var H = 160, B = W / 8, out = new Uint8Array(B * H), px = labelCanvas(id).getContext('2d').getImageData(0, 0, 1056, 480).data, s = Math.round((+PR.set.shift || 0) * 8);
+  var H = 160, B = W / 8, out = new Uint8Array(B * H), px = labelCanvas(id, id === 'TEST' ? site() : '').getContext('2d').getImageData(0, 0, 1056, 480).data, s = Math.round((+PR.set.shift || 0) * 8);
   for (var y = 0; y < H; y++) for (var x = 0; x < 352; x++) if (px[((y * 3 + 1) * 1056 + x * 3 + 1) * 4] < 128 && x + s >= 0 && x + s < W) out[y * B + (x + s >> 3)] |= 128 >> (x + s & 7);
   return { w: B, h: H, d: out };
 }
@@ -536,7 +574,7 @@ $('addF').onsubmit = async function (e) { e.preventDefault(); var n = $('aName')
 
 /* ---------- QC popup ---------- */
 var Q = null, D = $('qc');
-async function openBox(id) { id = String(id).trim().toUpperCase(); if (!id) return toast('Scan or type a code first', 1);
+async function openBox(id) { id = readCode(id).toUpperCase(); if (/^HTTPS?:/.test(id)) return toast('This QR code is not from a box sticker', 1); if (!id) return toast('Scan or type a code first', 1);
   try { Q = await call('get', { id: id }, 'Opening ' + id + '…'); put(JSON.parse(JSON.stringify(Q))); Q.dirty = false; Q.step = 'list'; drawQc(); D.showModal(); $('code').value = ''; } catch (x) { toast(x.message, 1); } }
 function tally() { var a = 0, n = 0; Q.items.forEach(function (x) { n += x.ticks.length; a += x.ticks.filter(Boolean).length; }); return [a, n]; }
 function left() { return Q.items.filter(function (x) { return x.ticks.includes(false); }).map(function (x) { return x.name + ' ×' + x.ticks.filter(function (t) { return !t; }).length; }).join(', '); }
@@ -576,9 +614,9 @@ var stream = null, det = null, run = 0;
 function script(u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = function () { no(new Error('Could not load the scanner. Check the internet.')); }; document.head.appendChild(s); }); }
 async function detector() {
   if (det) return det;
-  if ('BarcodeDetector' in window) try { if ((await BarcodeDetector.getSupportedFormats()).includes('code_128')) return (det = new BarcodeDetector({ formats: ['code_128'] })); } catch (e) {}
+  if ('BarcodeDetector' in window) try { if ((await BarcodeDetector.getSupportedFormats()).includes('qr_code')) return (det = new BarcodeDetector({ formats: ['qr_code', 'code_128'] })); } catch (e) {}
   if (!window.BarcodeDetectionAPI) await script('https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js');
-  return (det = new BarcodeDetectionAPI.BarcodeDetector({ formats: ['code_128'] }));
+  return (det = new BarcodeDetectionAPI.BarcodeDetector({ formats: ['qr_code', 'code_128'] }));
 }
 function stopCam() { run++; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('video').srcObject = null;
   $('video').hidden = $('aim').hidden = $('camhint').hidden = $('stop').hidden = true; $('idle').hidden = false; }
@@ -603,8 +641,8 @@ $('start').onclick = async function () {
 };
 $('stop').onclick = stopCam;
 $('photoBtn').onclick = function () { $('photo').click(); };
-$('photo').onchange = async function () { var f = this.files[0]; this.value = ''; if (!f) return; stopCam(); busy('Reading barcode…');
-  try { var r = await (await detector()).detect(await createImageBitmap(f)); busy(); if (!r.length) throw new Error('No barcode found. Hold the phone closer and try again.'); beep(); openBox(r[0].rawValue); } catch (e) { busy(); toast(e.message, 1); } };
+$('photo').onchange = async function () { var f = this.files[0]; this.value = ''; if (!f) return; stopCam(); busy('Reading the code…');
+  try { var r = await (await detector()).detect(await createImageBitmap(f)); busy(); if (!r.length) throw new Error('No code found. Hold the phone closer and try again.'); beep(); openBox(r[0].rawValue); } catch (e) { busy(); toast(e.message, 1); } };
 $('typed').onsubmit = function (e) { e.preventDefault(); openBox($('code').value); };
 
 async function load() { conn(live ? 'load' : 'demo'); try { var d = await call('load', {}, 'Loading from Google Sheets…'); S.parts = d.parts; S.boxes = d.boxes; S.next = d.next || topNo() + 1; draw(); if (S.view === 'parts') show('parts'); } catch (e) { if (live) conn('bad'); toast(e.message, 1); } }
@@ -613,7 +651,7 @@ async function load() { conn(live ? 'load' : 'demo'); try { var d = await call('
 var loaded = false, H = P.parts.map(function (x) { return { name: x.name, ticks: Array(x.qty).fill(true) }; });
 H[1].ticks[5] = H[4].ticks[0] = false;                   // the sample box starts with two parts missing
 function inApp(v) { try { if (v === undefined) return sessionStorage.getItem('qcApp'); sessionStorage.setItem('qcApp', v); } catch (e) {} return ''; }
-function enter(v) { $('home').hidden = true; $('app').hidden = false; inApp('1'); show(v); if (!loaded) { loaded = true; load(); } }
+function enter(v) { $('home').hidden = $('pub').hidden = true; $('app').hidden = false; inApp('1'); show(v); if (!loaded) { loaded = true; return load(); } }
 function goHome() { stopCam(); $('app').hidden = true; $('home').hidden = false; inApp(''); window.scrollTo(0, 0); }
 function drawTry() {
   var n = 0, a = 0, miss = [];
@@ -624,11 +662,28 @@ function drawTry() {
 }
 $('hParts').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var i = b.dataset.i, k = b.dataset.k; H[i].ticks[k] = !H[i].ticks[k]; drawTry(); $('hParts').querySelector('[data-i="' + i + '"][data-k="' + k + '"]').focus(); };
 $('home').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) enter(b.dataset.go); });
-$('hLabel').src = label('CQ012');
-$('hRoll').innerHTML = ['CQ011', 'CQ012', 'CQ013'].map(function (c) { return '<img alt="" src="' + label(c) + '">'; }).join('');
-$('hLens').innerHTML = '<img alt="" src="' + label('CQ012') + '">';
+$('hLabel').src = label('CQ012', site());      // samples open the home page, not a real box
+(function () { var m = qr(site()), c = document.createElement('canvas'); c.width = c.height = m.length * 4; drawQr(c.getContext('2d'), m, 0, 0, 4); $('idleQr').src = c.toDataURL(); })();
+$('hRoll').innerHTML = ['CQ011', 'CQ012', 'CQ013'].map(function (c) { return '<img alt="" src="' + label(c, site()) + '">'; }).join('');
+$('hLens').innerHTML = '<img alt="" src="' + label('CQ012', site()) + '">';
 drawTry();
-$('demo').hidden = !!live; if (inApp()) enter('scan');   // a refresh keeps you in the app
+$('demo').hidden = !!live; 
+/* ---------- Public result page: ?box=CQ001 ---------- */
+async function showPub(id) {
+  $('home').hidden = true; $('pub').hidden = false; $('pubB').innerHTML = '<div class="verdict wait"><b>Loading ' + esc(id) + '…</b></div>';
+  var h, b; try { b = await send('view', { id: id }); } catch (e) {
+    $('pubB').innerHTML = '<div class="verdict not"><b>Could not load this box</b><p>Check the internet and try again.</p></div><button class="btn" id="pubRe">Try again</button>'; $('pubRe').onclick = function () { showPub(id); }; return; }
+  if (!b.found) h = '<div class="verdict not"><b>Box ' + esc(b.id) + ' was not found</b><p>It may have been removed, or the sticker is old.</p></div>';
+  else {
+    var v = { done: ['QC done', 'All ' + b.total + ' parts were checked and are in the box.'], not: ['QC not complete', b.ok + ' of ' + b.total + ' parts were OK at the last check.'], wait: ['Not checked yet', 'This box is waiting for its quality check.'] }[b.status];
+    h = '<div class="verdict ' + b.status + '"><b>' + v[0] + '</b><p>' + v[1] + '</p></div><div class="card"><dl><div><dt>Box</dt><dd>' + esc(b.name) + '</dd></div><div><dt>Number</dt><dd>' + esc(b.id) + '</dd></div>' + (b.time ? '<div><dt>Checked on</dt><dd>' + esc(b.time) + '</dd></div>' : '') + '</dl></div>' +
+      (b.parts.length ? '<div class="card stack"><h2>Parts in this box</h2><dl>' + b.parts.map(function (x) { return '<div><dt>' + esc(x.name) + '</dt><dd><span class="tag ' + (x.ok < x.need ? 'not' : 'done') + '">' + x.ok + ' of ' + x.need + '</span></dd></div>'; }).join('') + '</dl></div>' : '');
+  }
+  $('pubB').innerHTML = h;
+}
+var scanned = /[?&]box=/.test(location.search) ? readCode(location.search).slice(0, 20) : '';
+$('pubGo').onclick = async function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} await enter('scan'); openBox(scanned); };
+if (scanned) showPub(scanned); else if (inApp()) enter('scan');   // a refresh keeps you in the app
 </script>
 </body>
 </html>

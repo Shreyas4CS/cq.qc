@@ -23,7 +23,7 @@ const FIRST_PARTS = [
 ];
 
 const FONT = 'Lexend';           // font for every tab in the sheet
-const ID_PREFIX = 'CQ';          // barcodes look like CQ001, CQ002 ...
+const ID_PREFIX = 'CQ';          // boxes are numbered CQ001, CQ002 ...
 const TAB = { summary: 'Summary', boxes: 'Boxes', log: 'QC Log', checks: 'Part Checks', parts: 'Kit Parts', deleted: 'Deleted boxes' };
 const HEAD = {
   boxes:  ['Box ID', 'Box name', 'Created', 'QC status', 'Parts OK', 'Parts total', 'Missing parts', 'Checked by', 'QC time', 'Remarks', 'App data (do not edit)'],
@@ -96,6 +96,7 @@ function setup() {
 /** Every request from the webpage goes through this function. Always returns JSON text. */
 function api(action, json, pin) {
   try {
+    if (action === 'view') return JSON.stringify({ ok: true, data: view_(JSON.parse(json || '{}')) });      // public, no PIN
     if (PIN && String(pin || '') !== String(PIN)) return JSON.stringify({ ok: false, needPin: true, error: 'Wrong PIN' });
     const p = JSON.parse(json || '{}');
     if (['saveParts', 'setNext', 'remove'].indexOf(action) >= 0 && ADMIN_PIN && String(p.adminPin || '') !== String(ADMIN_PIN)) return JSON.stringify({ ok: false, needAdmin: true, error: 'Wrong admin PIN' });
@@ -162,10 +163,18 @@ function remove_(p) {
   return load_();
 }
 
+/** What anyone sees after scanning the QR sticker. Leaves out the checker's name and the remarks. */
+function view_(p) {
+  const id = cleanId_(p.id), b = readBoxes_().filter(function (x) { return x.id === id; })[0];
+  if (!b) return { id: id, found: false };
+  return { id: b.id, found: true, name: b.name, status: b.status, ok: b.ok, total: b.total, time: b.time,
+    parts: b.items.map(function (x) { return { name: x.name, ok: x.ticks.filter(Boolean).length, need: x.ticks.length }; }) };
+}
+
 function get_(p) {
   const id = cleanId_(p.id);
   const box = readBoxes_().filter(function (b) { return b.id === id; })[0];
-  if (!box) throw new Error('Barcode ' + id + ' is not in the sheet');
+  if (!box) throw new Error('Box ' + id + ' is not in the sheet');
   if (!box.items.length) box.items = freshItems_();
   return box;
 }
@@ -191,7 +200,7 @@ function create_(p) {
 function saveQc_(p) {
   const id = cleanId_(p.id), sh = getTab_('boxes');
   const box = readBoxes_().filter(function (b) { return b.id === id; })[0];
-  if (!box) throw new Error('Barcode ' + id + ' is not in the sheet');
+  if (!box) throw new Error('Box ' + id + ' is not in the sheet');
   const by = text_(p.by, 40), remarks = text_(p.remarks, 300);
   if (!by) throw new Error('Enter the name of the person checking');
   const items = (p.items || []).map(function (x) {
@@ -359,7 +368,7 @@ function readBoxes_() {
       row: i + 2, id: String(r[0]).trim().toUpperCase(), name: String(r[1]),
       status: s === STATUS.done ? 'done' : s === STATUS.not ? 'not' : 'wait',
       ok: Number(r[4]) || 0, total: Number(r[5]) || 0, missing: String(r[6]), by: String(r[7]),
-      time: r[8] instanceof Date ? Utilities.formatDate(r[8], tz, 'dd MMM, h:mm a') : String(r[8]),
+      time: r[8] instanceof Date ? Utilities.formatDate(r[8], tz, 'dd MMM yyyy, h:mm a') : String(r[8]),
       remarks: String(r[9]), items: items
     };
   }).filter(function (b) { return b.id; });
