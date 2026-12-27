@@ -84,7 +84,7 @@ select{font:inherit;color:inherit}
 .hero h1{font-size:clamp(2.3rem,5vw,3.9rem);line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
 .hero .lead{font-size:1.1rem;max-width:44ch;margin:20px 0 28px;color:#e8ebff}
 .try{background:#fff;color:var(--ink);border-radius:22px;padding:18px}.try :focus-visible{outline-color:#8fa0ff}
-.stick{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.stick img{display:block;width:100%;aspect-ratio:2}
+.stick{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.stick img{display:block;width:100%;aspect-ratio:45/20}
 .stick i{position:absolute;top:0;bottom:0;left:0;width:3px;background:var(--bad);opacity:0}
 .tryrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}.tryrow>span{font-weight:500;font-size:.92rem}
 .tryrow .chips{flex-wrap:nowrap;gap:5px}.tryrow .chip{min-width:44px;width:44px;height:44px;padding:0}
@@ -94,7 +94,7 @@ select{font:inherit;color:inherit}
 .steps li{background:var(--card);border-radius:var(--r);padding:20px;display:grid;gap:8px;align-content:start}.steps h3{font-size:1.1rem;font-weight:600}
 .pic{height:150px;border-radius:12px;margin-bottom:10px;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--bg)}
 .pic img{width:150px;border-radius:5px;border:1px solid var(--line);grid-area:1/1}
-.pic.roll img:nth-child(1){transform:translateY(-84px)}.pic.roll img:nth-child(3){transform:translateY(84px)}
+.pic.roll img:nth-child(1){transform:translateY(-76px)}.pic.roll img:nth-child(3){transform:translateY(76px)}
 .pic.lens{background:var(--ink)}.pic.lens::after{content:"";position:absolute;inset:22px 18%;border:3px solid #fff;border-radius:12px}
 .pic .chip{display:grid;place-items:center}.pic .chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .found{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,5vw,64px);align-items:center}.found p{margin-top:12px;max-width:46ch}
@@ -135,9 +135,9 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #print{display:none}
-@page{size:50mm 25mm;margin:0}
+@page{size:45mm 20mm;margin:0}
 @media print{html,body{background:#fff;margin:0;padding:0}body>*{display:none!important}
- #print{display:block!important}#print img{display:block;width:50mm;height:25mm;break-after:page;break-inside:avoid}#print img:last-child{break-after:auto}}
+ #print{display:block!important}#print img{display:block;width:45mm;height:20mm;break-after:page;break-inside:avoid}#print img:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -163,7 +163,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   <section class="lsec">
    <h2>From sticker to checked box</h2>
    <ol class="steps">
-    <li><div class="pic roll" id="hRoll"></div><h3>1. Stick on a label</h3><p class="soft">Create up to 100 labels at a time. Each box gets its own number, on a 50 × 25 mm sticker.</p></li>
+    <li><div class="pic roll" id="hRoll"></div><h3>1. Stick on a label</h3><p class="soft">Create up to 100 labels at a time. Each box gets its own number, on a 45 × 20 mm sticker.</p></li>
     <li><div class="pic lens" id="hLens"></div><h3>2. Scan it</h3><p class="soft">Use a phone camera, a photo or a USB scanner that reads QR codes. You can also type the number.</p></li>
     <li><div class="pic"><div class="chips" aria-hidden="true"><span class="chip on">✓ 1</span><span class="chip on">✓ 2</span><span class="chip">3</span></div></div><h3>3. Tick the parts</h3><p class="soft">Tick each piece you see, add your name, and save the box as done or not done.</p></li>
    </ol>
@@ -228,7 +228,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   </section>
 
   <section id="v-labels" hidden>
-   <div class="head"><h1>Make box labels</h1><p class="soft">Each box gets its own number and QR code. Label size 50 × 25 mm.</p></div>
+   <div class="head"><h1>Make box labels</h1><p class="soft">Each box gets its own number and QR code. Label size 45 × 20 mm.</p></div>
    <div class="two">
     <div class="stack">
     <form class="card stack" id="make">
@@ -258,7 +258,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
    </div>
    <div id="made" class="stack" style="margin-top:24px" hidden>
     <div class="row"><h2 class="grow" id="madeT"></h2><button class="btn" id="printMade">Print labels</button></div>
-    <p class="soft small" id="winTip">In the print window choose paper 50 × 25 mm, margins None, scale 100%.</p>
+    <p class="soft small" id="winTip">In the print window choose paper 45 × 20 mm, margins None, scale 100%.</p>
     <div class="labels" id="madeL"></div>
    </div>
   </section>
@@ -360,7 +360,7 @@ function preview(a, d) {
 }
 function put(b) { var i = S.boxes.findIndex(function (x) { return x.id === b.id; }); if (i < 0) S.boxes.push(b); else S.boxes[i] = b; draw(); }
 
-/* ---------- QR label: 50 x 25 mm, drawn at 24 dots per mm ---------- */
+/* ---------- QR label: 45 x 20 mm, drawn at 24 dots per mm ---------- */
 // The web address inside every QR code. Empty = the address this page is open on.
 // Printed stickers keep this address, so set your final one here if you use several, e.g. 'https://qc.example.com/'
 var SITE = '';
@@ -402,11 +402,11 @@ function qr(text) {                                       // QR code, versions 1
 }
 function drawQr(g, m, x, y, u) { m.forEach(function (r, i) { r.forEach(function (z, j) { if (z) g.fillRect(x + j * u, y + i * u, u, u); }); }); }
 function labelCanvas(id, link) {                          // QR code on the left, box number on the right
-  var K = 24, W = 50 * K, H = 25 * K, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
+  var K = 24, W = 45 * K, H = 20 * K, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000';
   var m = qr(link || boxLink(id)), u = Math.floor(H / 3 / (m.length + 6)) * 3, q = m.length * u;      // whole printer dots at 203 dpi = sharp squares
-  var top = Math.round((H - q) / 6) * 3, x = 2.5 * K; drawQr(g, m, x, top, u);
-  var tx = x + q + 1.8 * K, tw = W - tx - 2.5 * K, fs = 8 * K; g.textBaseline = 'alphabetic';
+  var top = Math.round((H - q) / 6) * 3, x = 2 * K; drawQr(g, m, x, top, u);
+  var tx = x + q + 1.8 * K, tw = W - tx - 2 * K, fs = 7 * K; g.textBaseline = 'alphabetic';
   g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; fs = Math.min(fs, fs * tw / g.measureText(id).width); g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; g.fillText(id, tx, H / 2 + fs * .2);
   g.font = '700 ' + 2.3 * K + 'px Arial, Helvetica, sans-serif'; g.fillText('Scan to see', tx, H / 2 + fs * .2 + 3.6 * K, tw); g.fillText('QC result', tx, H / 2 + fs * .2 + 6.3 * K, tw);
   var p = g.getImageData(0, 0, W, H), i; for (i = 0; i < p.data.length; i += 4) p.data[i] = p.data[i + 1] = p.data[i + 2] = p.data[i] < 128 ? 0 : 255;      // pure black only: gray edges print faint
@@ -525,16 +525,16 @@ async function openSerial() {
 }
 async function connect(open) { try { PR.link = await open(); drawPrinter(); toast('Printer connected. Print a test label first.'); } catch (e) { if (e.name !== 'NotFoundError') toast(e.message, 1); } }
 function dots(id) {                                       // the same label as on screen, 1 bit per printer dot (8 dots per mm)
-  // the sticker is 400 dots wide but the print head only 384, so 1 mm at each side stays empty
-  var W = 384, H = 200, B = W / 8, out = new Uint8Array(B * H), px = labelCanvas(id, id === 'TEST' ? site() : '').getContext('2d').getImageData(0, 0, 1200, 600).data, s = Math.round((+PR.set.shift || 0) * 8) - 8;
-  for (var y = 0; y < H; y++) for (var x = 0; x < 400; x++) if (px[((y * 3 + 1) * 1200 + x * 3 + 1) * 4] < 128 && x + s >= 0 && x + s < W) out[y * B + (x + s >> 3)] |= 128 >> (x + s & 7);
+  var W = 360, H = 160,      // 45 x 20 mm
+       B = W / 8, out = new Uint8Array(B * H), px = labelCanvas(id, id === 'TEST' ? site() : '').getContext('2d').getImageData(0, 0, 1080, 480).data, s = Math.round((+PR.set.shift || 0) * 8);
+  for (var y = 0; y < H; y++) for (var x = 0; x < 360; x++) if (px[((y * 3 + 1) * 1080 + x * 3 + 1) * 4] < 128 && x + s >= 0 && x + s < W) out[y * B + (x + s >> 3)] |= 128 >> (x + s & 7);
   return { w: B, h: H, d: out };
 }
 function bytes(parts) { var t = new TextEncoder(), a = parts.map(function (p) { return typeof p === 'string' ? t.encode(p) : p; }), n = 0, o = new Uint8Array(a.reduce(function (s, p) { return s + p.length; }, 0)); a.forEach(function (p) { o.set(p, n); n += p.length; }); return o; }
 function toPrinter(id) {
   var k = PR.set, tone = +k.tone || 12, m = dots(id);
   if (k.lang === 'esc') return bytes([[27, 64], tone > 8 ? [27, 55, 7, tone > 12 ? 200 : 140, 2] : [], [29, 118, 48, 0, m.w, 0, m.h, 0], m.d, [29, 12]]);      // picture, then move to the next sticker
-  return bytes(['SIZE 50 mm,25 mm\r\nGAP ' + (+k.gap || 0) + ' mm,0 mm\r\nSPEED ' + (tone > 8 ? 2 : 3) + '\r\nDENSITY ' + tone + '\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\nBITMAP 0,0,' + m.w + ',' + m.h + ',0,', m.d.map(function (v) { return ~v; }), '\r\nPRINT 1,1\r\n']);
+  return bytes(['SIZE 45 mm,20 mm\r\nGAP ' + (+k.gap || 0) + ' mm,0 mm\r\nSPEED ' + (tone > 8 ? 2 : 3) + '\r\nDENSITY ' + tone + '\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\nBITMAP 0,0,' + m.w + ',' + m.h + ',0,', m.d.map(function (v) { return ~v; }), '\r\nPRINT 1,1\r\n']);
 }
 var J = null;                                             // the running or stopped print job
 function drawJob(t, p) { $('job').hidden = false; $('jobT').textContent = t; $('jobP').textContent = p; $('jobB').style.width = J.at / J.ids.length * 100 + '%'; $('jobGo').hidden = J.on; $('jobX').textContent = J.on ? 'Stop' : 'Close'; }
