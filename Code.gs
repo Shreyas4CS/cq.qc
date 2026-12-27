@@ -4,11 +4,11 @@
  * The webpage (index.html) is hosted on Vercel and calls this script's /exec link.
  * After every change: Deploy > Manage deployments > pencil > New version > Deploy.
  * Deployment settings: Execute as "Me", Who has access "Anyone".
- * The link is public, so set PIN below in the Apps Script editor. Do not put the real PIN in GitHub.
+ * The link is public: PIN below protects the dashboard. The QR result page needs no PIN.
  */
 
-// Optional: put a PIN here, e.g. '4821', and the page will ask for it once per phone/laptop.
-const PIN = '';
+// The dashboard asks for this PIN once per phone/laptop. After changing it, deploy a new version.
+const PIN = '1234';
 
 // Optional: a second PIN, needed only to change kit items or the box number, or to delete boxes.
 const ADMIN_PIN = '';
@@ -23,7 +23,7 @@ const FIRST_PARTS = [
 ];
 
 const FONT = 'Lexend';           // font for every tab in the sheet
-const ID_PREFIX = 'CQ';          // boxes are numbered CQ001, CQ002 ...
+const ID_PREFIX = 'CQ';          // boxes are numbered CQ1, CQ2 ...
 const TAB = { summary: 'Summary', boxes: 'Boxes', log: 'QC Log', checks: 'Part Checks', parts: 'Kit Parts', deleted: 'Deleted boxes' };
 const HEAD = {
   boxes:  ['Box ID', 'Box name', 'Created', 'QC status', 'Parts OK', 'Parts total', 'Missing parts', 'Checked by', 'QC time', 'Remarks', 'App data (do not edit)'],
@@ -48,7 +48,7 @@ const LOOK = {
   parts:   { width: [220, 170], mid: [2], time: [], tab: '#ff8c00' },
   deleted: { width: [90, 180, 150, 120, 90, 90, 240, 130, 150, 240, 120, 150], mid: [1, 4, 5, 6], time: [3, 9, 12], tab: '#59628a' }
 };
-const LOOK_VERSION = '2';        // a new number restyles the whole sheet the next time the page is opened
+const LOOK_VERSION = '4';        // a new number restyles the whole sheet the next time the page is opened
 
 /** Opening the /exec link in a browser only shows that the script is running. */
 function doGet() {
@@ -89,8 +89,25 @@ function createTabs() {
 /** Creates the tabs and applies the design. Keeps all data. */
 function setup() {
   ['boxes', 'log', 'checks', 'parts'].forEach(function (key) { getTab_(key); style_(key); });
+  shortIds_('boxes', 1); shortIds_('log', 2); shortIds_('checks', 2);
   refreshSummary();
+  hideOld_();
   PropertiesService.getScriptProperties().setProperty('look', LOOK_VERSION);
+}
+
+/** Hides backup tabs from earlier resets, deleted boxes and an empty Sheet1. To see one again: View > Hidden sheets. */
+function hideOld_() {
+  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(function (sh) {
+    const name = sh.getName(), old = name.indexOf('Boxes until ') === 0 || name === TAB.deleted || (name === 'Sheet1' && sh.getLastRow() === 0);
+    if (old && !sh.isSheetHidden()) sh.hideSheet();
+  });
+}
+
+/** Rewrites older numbers like CQ001 as CQ1. Old stickers keep working. */
+function shortIds_(key, col) {
+  const sh = getTab_(key), n = sh.getLastRow() - 1; if (n < 1) return;
+  const range = sh.getRange(2, col, n, 1);
+  range.setValues(range.getValues().map(function (r) { return [cleanId_(r[0])]; }));
 }
 
 /** Every request from the webpage goes through this function. Always returns JSON text. */
@@ -142,7 +159,9 @@ function setNext_(p) {
     SpreadsheetApp.flush();
   }
   PropertiesService.getScriptProperties().setProperty('lastNo', String(next - 1));
-  return load_();
+  const data = load_();      // also makes the new empty Boxes tab
+  hideOld_();
+  return data;
 }
 
 /** Deletes boxes from the Boxes tab. A copy goes to the hidden "Deleted boxes" tab. QC history stays. */
@@ -188,7 +207,7 @@ function create_(p) {
   const total = readParts_().reduce(function (n, x) { return n + x.qty; }, 0);
   const now = new Date(), rows = [], made = [];
   for (let i = 1; i <= count; i++) {
-    const no = last + i, id = ID_PREFIX + ('000' + no).slice(-Math.max(3, String(no).length));
+    const no = last + i, id = ID_PREFIX + no;
     rows.push([id, name + ' ' + no, now, STATUS.wait, 0, total, '', '', '', '', '']);
     made.push(id);
   }
@@ -365,7 +384,7 @@ function readBoxes_() {
     try { items = JSON.parse(r[10] || '[]'); } catch (e) {}
     const s = String(r[3]);
     return {
-      row: i + 2, id: String(r[0]).trim().toUpperCase(), name: String(r[1]),
+      row: i + 2, id: cleanId_(r[0]), name: String(r[1]),
       status: s === STATUS.done ? 'done' : s === STATUS.not ? 'not' : 'wait',
       ok: Number(r[4]) || 0, total: Number(r[5]) || 0, missing: String(r[6]), by: String(r[7]),
       time: r[8] instanceof Date ? Utilities.formatDate(r[8], tz, 'dd MMM yyyy, h:mm a') : String(r[8]),
@@ -379,6 +398,7 @@ function freshItems_() {
     return { name: x.name, ticks: t };
   });
 }
-function cleanId_(v) { return String(v || '').trim().toUpperCase().slice(0, 20); }
+/** CQ001, cq1 and CQ1 are the same box. */
+function cleanId_(v) { return String(v || '').trim().toUpperCase().slice(0, 20).replace(/^([A-Z]+)0+(?=\d)/, '$1'); }
 /** Plain text only: stops typed text from becoming a sheet formula. */
 function text_(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().replace(/^[=+\-@']+/, '').trim().slice(0, max); }

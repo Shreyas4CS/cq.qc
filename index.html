@@ -84,7 +84,7 @@ select{font:inherit;color:inherit}
 .hero h1{font-size:clamp(2.3rem,5vw,3.9rem);line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
 .hero .lead{font-size:1.1rem;max-width:44ch;margin:20px 0 28px;color:#e8ebff}
 .try{background:#fff;color:var(--ink);border-radius:22px;padding:18px}.try :focus-visible{outline-color:#8fa0ff}
-.stick{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.stick img{display:block;width:100%;aspect-ratio:44/20}
+.stick{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.stick img{display:block;width:100%;aspect-ratio:2}
 .stick i{position:absolute;top:0;bottom:0;left:0;width:3px;background:var(--bad);opacity:0}
 .tryrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}.tryrow>span{font-weight:500;font-size:.92rem}
 .tryrow .chips{flex-wrap:nowrap;gap:5px}.tryrow .chip{min-width:44px;width:44px;height:44px;padding:0}
@@ -94,7 +94,7 @@ select{font:inherit;color:inherit}
 .steps li{background:var(--card);border-radius:var(--r);padding:20px;display:grid;gap:8px;align-content:start}.steps h3{font-size:1.1rem;font-weight:600}
 .pic{height:150px;border-radius:12px;margin-bottom:10px;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--bg)}
 .pic img{width:150px;border-radius:5px;border:1px solid var(--line);grid-area:1/1}
-.pic.roll img:nth-child(1){transform:translateY(-78px)}.pic.roll img:nth-child(3){transform:translateY(78px)}
+.pic.roll img:nth-child(1){transform:translateY(-84px)}.pic.roll img:nth-child(3){transform:translateY(84px)}
 .pic.lens{background:var(--ink)}.pic.lens::after{content:"";position:absolute;inset:22px 18%;border:3px solid #fff;border-radius:12px}
 .pic .chip{display:grid;place-items:center}.pic .chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .found{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,5vw,64px);align-items:center}.found p{margin-top:12px;max-width:46ch}
@@ -135,9 +135,9 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #print{display:none}
-@page{size:44mm 20mm;margin:0}
+@page{size:50mm 25mm;margin:0}
 @media print{html,body{background:#fff;margin:0;padding:0}body>*{display:none!important}
- #print{display:block!important}#print img{display:block;width:44mm;height:20mm;break-after:page;break-inside:avoid}#print img:last-child{break-after:auto}}
+ #print{display:block!important}#print img{display:block;width:50mm;height:25mm;break-after:page;break-inside:avoid}#print img:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -151,7 +151,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
     <div class="row"><button class="btn inv" data-go="scan">Scan a box</button><button class="btn ghost" data-go="labels">Make labels</button></div>
    </div>
    <div class="try">
-    <div class="stick"><img id="hLabel" alt="Sample box sticker with a QR code and the number CQ012"><i></i></div>
+    <div class="stick"><img id="hLabel" alt="Sample box sticker with a QR code and the number CQ12"><i></i></div>
     <div class="row small" style="margin:14px 0 6px"><b class="grow">Sample box: tap to tick</b><span class="soft" id="hN"></span></div>
     <div class="prog"><i id="hBar"></i></div>
     <div id="hParts" style="margin-top:6px"></div>
@@ -163,7 +163,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   <section class="lsec">
    <h2>From sticker to checked box</h2>
    <ol class="steps">
-    <li><div class="pic roll" id="hRoll"></div><h3>1. Stick on a label</h3><p class="soft">Create up to 100 labels at a time. Each box gets its own number, on a 44 × 20 mm sticker.</p></li>
+    <li><div class="pic roll" id="hRoll"></div><h3>1. Stick on a label</h3><p class="soft">Create up to 100 labels at a time. Each box gets its own number, on a 50 × 25 mm sticker.</p></li>
     <li><div class="pic lens" id="hLens"></div><h3>2. Scan it</h3><p class="soft">Use a phone camera, a photo or a USB scanner that reads QR codes. You can also type the number.</p></li>
     <li><div class="pic"><div class="chips" aria-hidden="true"><span class="chip on">✓ 1</span><span class="chip on">✓ 2</span><span class="chip">3</span></div></div><h3>3. Tick the parts</h3><p class="soft">Tick each piece you see, add your name, and save the box as done or not done.</p></li>
    </ol>
@@ -171,9 +171,9 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   <section class="lsec found">
    <div><h2>If a part is missing, the box says which one</h2><p class="soft">Each result keeps the count, the missing parts, who checked it and when. Search for a box or filter by status to find what still needs fixing.</p></div>
    <div class="list" role="group" aria-label="Sample results">
-    <div class="box"><div><div class="n">CognoQuest Box 12</div><div class="small soft">CQ012 · 12 of 14 OK</div><div class="small m">Not OK: Battery x1, Buzzer x1</div></div><span class="tag not">Not done</span></div>
-    <div class="box"><div><div class="n">CognoQuest Box 11</div><div class="small soft">CQ011 · 14 of 14 OK</div></div><span class="tag done">QC done</span></div>
-    <div class="box"><div><div class="n">CognoQuest Box 10</div><div class="small soft">CQ010</div></div><span class="tag wait">Waiting</span></div>
+    <div class="box"><div><div class="n">CognoQuest Box 12</div><div class="small soft">CQ12 · 12 of 14 OK</div><div class="small m">Not OK: Battery x1, Buzzer x1</div></div><span class="tag not">Not done</span></div>
+    <div class="box"><div><div class="n">CognoQuest Box 11</div><div class="small soft">CQ11 · 14 of 14 OK</div></div><span class="tag done">QC done</span></div>
+    <div class="box"><div><div class="n">CognoQuest Box 10</div><div class="small soft">CQ10</div></div><span class="tag wait">Waiting</span></div>
    </div>
   </section>
   <section class="lsec">
@@ -187,7 +187,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
   </section>
  </main>
 </div>
-<main class="pub" id="pub" hidden><span class="logo" role="img" aria-label="CognoSpace, Experiential Learning"></span><div id="pubB" class="stack" aria-live="polite"></div><button class="btn alt" id="pubGo">Staff: open the checklist</button></main>
+<main class="pub" id="pub" hidden><span class="logo" role="img" aria-label="CognoSpace, Experiential Learning"></span><div id="pubB" class="stack" aria-live="polite"></div></main>
 <div class="app" id="app" hidden>
  <aside class="side">
   <span class="logo" role="img" aria-label="CognoSpace, Experiential Learning"></span>
@@ -221,14 +221,14 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
      </div>
     </div>
     <div class="stack">
-     <form class="card stack" id="typed"><label class="f">Type the code, or use a USB scanner<input id="code" placeholder="CQ001" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn wide">Open checklist</button></form>
+     <form class="card stack" id="typed"><label class="f">Type the code, or use a USB scanner<input id="code" placeholder="CQ1" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn wide">Open checklist</button></form>
      <div class="stats" id="stats"></div>
     </div>
    </div>
   </section>
 
   <section id="v-labels" hidden>
-   <div class="head"><h1>Make box labels</h1><p class="soft">Each box gets its own number and QR code. Label size 44 × 20 mm.</p></div>
+   <div class="head"><h1>Make box labels</h1><p class="soft">Each box gets its own number and QR code. Label size 50 × 25 mm.</p></div>
    <div class="two">
     <div class="stack">
     <form class="card stack" id="make">
@@ -258,7 +258,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba
    </div>
    <div id="made" class="stack" style="margin-top:24px" hidden>
     <div class="row"><h2 class="grow" id="madeT"></h2><button class="btn" id="printMade">Print labels</button></div>
-    <p class="soft small" id="winTip">In the print window choose paper 44 × 20 mm, margins None, scale 100%.</p>
+    <p class="soft small" id="winTip">In the print window choose paper 50 × 25 mm, margins None, scale 100%.</p>
     <div class="labels" id="madeL"></div>
    </div>
   </section>
@@ -331,25 +331,25 @@ async function call(action, data, text) {
   for (;;) {
     busy(text);
     try { return await send(action, data); }
-    catch (e) { busy(); if (e.needPin) await askPin(); else if (e.needAdmin) { data.adminPin = adminPin = await askPin(true); if (!adminPin) throw new Error('Not saved. The admin PIN is needed.'); } else throw e; }
+    catch (e) { busy(); if (e.needPin) { if (!(await askPin(false, !!pin))) throw new Error('Enter the PIN to open the dashboard'); } else if (e.needAdmin) { data.adminPin = adminPin = await askPin(true); if (!adminPin) throw new Error('Not saved. The admin PIN is needed.'); } else throw e; }
     finally { busy(); }
   }
 }
-function askPin(admin) { return new Promise(function (ok) { var d = $('pin'); $('pinI').value = ''; $('pinH').textContent = admin ? 'Enter the admin PIN' : 'Enter the PIN'; $('pinX').hidden = !admin; d.showModal();
+function askPin(admin, wrong) { return new Promise(function (ok) { var d = $('pin'); $('pinI').value = ''; $('pinH').textContent = admin ? 'Enter the admin PIN' : wrong ? 'Wrong PIN. Try again' : 'Enter the dashboard PIN'; d.showModal();
   function end(v) { document.body.append($('toast'), $('busy')); d.close(); ok(v); }
-  d.oncancel = function (e) { e.preventDefault(); if (admin) end(''); }; $('pinX').onclick = function () { end(''); };
+  d.oncancel = function (e) { e.preventDefault(); end(''); }; $('pinX').onclick = function () { end(''); };
   $('pinF').onsubmit = function (e) { e.preventDefault(); var v = $('pinI').value.trim(); if (!v) return; if (!admin) { pin = v; keep('qcPin', v); } end(v); }; }); }
 
 /* Preview data, used only when the page is opened as a file, not from a web link */
 var P = { next: 1, parts: [['ESP32', 2], ['Battery', 6], ['Motor', 4], ['Motor driver', 1], ['Buzzer', 1]].map(function (x) { return { name: x[0], qty: x[1] }; }), boxes: [] };
 function preview(a, d) {
-  var b = P.boxes.find(function (x) { return x.id === String(d.id).toUpperCase(); });
+  var b = P.boxes.find(function (x) { return x.id === String(d.id).toUpperCase().replace(/^([A-Z]+)0+(?=\d)/, '$1'); });
   if (a === 'setNext') { if (P.boxes.some(function (x) { return +x.id.slice(2) >= d.next; })) P.boxes = []; P.next = d.next; }
   if (a === 'remove') P.boxes = P.boxes.filter(function (x) { return d.ids.indexOf(x.id) < 0; });
   if (a === 'load' || a === 'setNext' || a === 'remove') return JSON.parse(JSON.stringify(P));
   if (a === 'saveParts') return (P.parts = d.parts);
   if (a === 'create') { var out = []; for (var i = 0; i < d.count; i++) { var n = P.next++;
-    b = { id: 'CQ' + String(n).padStart(3, '0'), name: d.name + ' ' + n, status: 'wait', ok: 0, total: P.parts.reduce(function (s, x) { return s + x.qty; }, 0), missing: '', by: '', time: '', remarks: '', items: [] };
+    b = { id: 'CQ' + n, name: d.name + ' ' + n, status: 'wait', ok: 0, total: P.parts.reduce(function (s, x) { return s + x.qty; }, 0), missing: '', by: '', time: '', remarks: '', items: [] };
     P.boxes.push(b); out.push(b); } return JSON.parse(JSON.stringify(out)); }
   if (a === 'view') return b ? { id: b.id, found: true, name: b.name, status: b.status, ok: b.ok, total: b.total, time: b.time, parts: b.items.map(function (x) { return { name: x.name, ok: x.ticks.filter(Boolean).length, need: x.ticks.length }; }) } : { id: d.id, found: false };
   if (!b) throw new Error('Box ' + d.id + ' is not in the sheet');
@@ -360,7 +360,7 @@ function preview(a, d) {
 }
 function put(b) { var i = S.boxes.findIndex(function (x) { return x.id === b.id; }); if (i < 0) S.boxes.push(b); else S.boxes[i] = b; draw(); }
 
-/* ---------- QR label: 44 x 20 mm, drawn at 24 dots per mm ---------- */
+/* ---------- QR label: 50 x 25 mm, drawn at 24 dots per mm ---------- */
 // The web address inside every QR code. Empty = the address this page is open on.
 // Printed stickers keep this address, so set your final one here if you use several, e.g. 'https://qc.example.com/'
 var SITE = '';
@@ -402,11 +402,11 @@ function qr(text) {                                       // QR code, versions 1
 }
 function drawQr(g, m, x, y, u) { m.forEach(function (r, i) { r.forEach(function (z, j) { if (z) g.fillRect(x + j * u, y + i * u, u, u); }); }); }
 function labelCanvas(id, link) {                          // QR code on the left, box number on the right
-  var K = 24, W = 44 * K, H = 20 * K, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
+  var K = 24, W = 50 * K, H = 25 * K, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000';
   var m = qr(link || boxLink(id)), u = Math.floor(H / 3 / (m.length + 6)) * 3, q = m.length * u;      // whole printer dots at 203 dpi = sharp squares
-  var top = Math.round((H - q) / 6) * 3, x = 2 * K; drawQr(g, m, x, top, u);
-  var tx = x + q + 1.8 * K, tw = W - tx - 1.5 * K, fs = 7 * K; g.textBaseline = 'alphabetic';
+  var top = Math.round((H - q) / 6) * 3, x = 2.5 * K; drawQr(g, m, x, top, u);
+  var tx = x + q + 1.8 * K, tw = W - tx - 2.5 * K, fs = 8 * K; g.textBaseline = 'alphabetic';
   g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; fs = Math.min(fs, fs * tw / g.measureText(id).width); g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; g.fillText(id, tx, H / 2 + fs * .2);
   g.font = '700 ' + 2.3 * K + 'px Arial, Helvetica, sans-serif'; g.fillText('Scan to see', tx, H / 2 + fs * .2 + 3.6 * K, tw); g.fillText('QC result', tx, H / 2 + fs * .2 + 6.3 * K, tw);
   var p = g.getImageData(0, 0, W, H), i; for (i = 0; i < p.data.length; i += 4) p.data[i] = p.data[i + 1] = p.data[i + 2] = p.data[i] < 128 ? 0 : 255;      // pure black only: gray edges print faint
@@ -441,7 +441,7 @@ function picked() { return shown().filter(function (b) { return S.sel[b.id]; });
 function many(n) { return n + (n === 1 ? ' box' : ' boxes'); }
 function drawPick() { var n = picked().length, all = shown().length; $('pickBar').hidden = !all; $('pickAll').checked = n && n === all; $('pickAll').indeterminate = n > 0 && n < all;
   $('pickT').textContent = n ? many(n) + ' selected' : 'Select all ' + all; $('del').hidden = !n; $('del').textContent = 'Delete ' + many(n); $('printList').textContent = n ? 'Print selected' : 'Print these labels'; }
-function boxId(n) { return 'CQ' + String(n).padStart(3, '0'); }
+function boxId(n) { return 'CQ' + n; }
 function topNo() { return S.boxes.reduce(function (m, b) { return Math.max(m, +b.id.replace(/\D/g, '') || 0); }, 0); }
 function preLabel() { if (S.view !== 'labels') return; $('prev').src = label(boxId(S.next)); $('qrTo').textContent = 'The QR code opens ' + boxLink(boxId(S.next)); if (document.activeElement !== $('numI')) $('numI').value = S.next; }
 var byId = function (id) { return S.boxes.find(function (b) { return b.id === id; }); };
@@ -478,7 +478,7 @@ function confirmBox(title, text, yes, go) { $('rsT').textContent = title; $('rsP
 function askNext(n) {
   if (!(n >= 1 && n <= 99999)) return toast('Enter a number from 1 to 99999', 1);
   if (n > topNo()) return setNext(n);
-  confirmBox('Start again from ' + boxId(n) + '?', 'All ' + many(S.boxes.length) + ' in the list move to a backup tab in your Google Sheet, and the list starts empty. Throw away old stickers from ' + boxId(n) + ' up: new boxes will get the same numbers.', 'Move old boxes and reset', function () { setNext(n, true); });
+  confirmBox('Start again from ' + boxId(n) + '?', 'All ' + many(S.boxes.length) + ' in the list move to a hidden backup tab in your Google Sheet, and the list starts empty. Throw away old stickers from ' + boxId(n) + ' up: new boxes will get the same numbers.', 'Move old boxes and reset', function () { setNext(n, true); });
 }
 $('rsNo').onclick = function () { $('reset').close(); };
 $('numF').onsubmit = function (e) { e.preventDefault(); askNext(Math.floor(+$('numI').value)); };
@@ -524,16 +524,17 @@ async function openSerial() {
   PR.name = 'Serial printer'; return link;
 }
 async function connect(open) { try { PR.link = await open(); drawPrinter(); toast('Printer connected. Print a test label first.'); } catch (e) { if (e.name !== 'NotFoundError') toast(e.message, 1); } }
-function dots(id, W) {                                       // the same label as on screen, 1 bit per printer dot (8 dots per mm)
-  var H = 160, B = W / 8, out = new Uint8Array(B * H), px = labelCanvas(id, id === 'TEST' ? site() : '').getContext('2d').getImageData(0, 0, 1056, 480).data, s = Math.round((+PR.set.shift || 0) * 8);
-  for (var y = 0; y < H; y++) for (var x = 0; x < 352; x++) if (px[((y * 3 + 1) * 1056 + x * 3 + 1) * 4] < 128 && x + s >= 0 && x + s < W) out[y * B + (x + s >> 3)] |= 128 >> (x + s & 7);
+function dots(id) {                                       // the same label as on screen, 1 bit per printer dot (8 dots per mm)
+  // the sticker is 400 dots wide but the print head only 384, so 1 mm at each side stays empty
+  var W = 384, H = 200, B = W / 8, out = new Uint8Array(B * H), px = labelCanvas(id, id === 'TEST' ? site() : '').getContext('2d').getImageData(0, 0, 1200, 600).data, s = Math.round((+PR.set.shift || 0) * 8) - 8;
+  for (var y = 0; y < H; y++) for (var x = 0; x < 400; x++) if (px[((y * 3 + 1) * 1200 + x * 3 + 1) * 4] < 128 && x + s >= 0 && x + s < W) out[y * B + (x + s >> 3)] |= 128 >> (x + s & 7);
   return { w: B, h: H, d: out };
 }
 function bytes(parts) { var t = new TextEncoder(), a = parts.map(function (p) { return typeof p === 'string' ? t.encode(p) : p; }), n = 0, o = new Uint8Array(a.reduce(function (s, p) { return s + p.length; }, 0)); a.forEach(function (p) { o.set(p, n); n += p.length; }); return o; }
 function toPrinter(id) {
-  var k = PR.set, tone = +k.tone || 12, m = dots(id, k.lang === 'esc' ? 384 : 352);
+  var k = PR.set, tone = +k.tone || 12, m = dots(id);
   if (k.lang === 'esc') return bytes([[27, 64], tone > 8 ? [27, 55, 7, tone > 12 ? 200 : 140, 2] : [], [29, 118, 48, 0, m.w, 0, m.h, 0], m.d, [29, 12]]);      // picture, then move to the next sticker
-  return bytes(['SIZE 44 mm,20 mm\r\nGAP ' + (+k.gap || 0) + ' mm,0 mm\r\nSPEED ' + (tone > 8 ? 2 : 3) + '\r\nDENSITY ' + tone + '\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\nBITMAP 0,0,' + m.w + ',' + m.h + ',0,', m.d.map(function (v) { return ~v; }), '\r\nPRINT 1,1\r\n']);
+  return bytes(['SIZE 50 mm,25 mm\r\nGAP ' + (+k.gap || 0) + ' mm,0 mm\r\nSPEED ' + (tone > 8 ? 2 : 3) + '\r\nDENSITY ' + tone + '\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\nBITMAP 0,0,' + m.w + ',' + m.h + ',0,', m.d.map(function (v) { return ~v; }), '\r\nPRINT 1,1\r\n']);
 }
 var J = null;                                             // the running or stopped print job
 function drawJob(t, p) { $('job').hidden = false; $('jobT').textContent = t; $('jobP').textContent = p; $('jobB').style.width = J.at / J.ids.length * 100 + '%'; $('jobGo').hidden = J.on; $('jobX').textContent = J.on ? 'Stop' : 'Close'; }
@@ -648,13 +649,16 @@ $('photo').onchange = async function () { var f = this.files[0]; this.value = ''
   try { var r = await (await detector()).detect(await createImageBitmap(f)); busy(); if (!r.length) throw new Error('No code found. Hold the phone closer and try again.'); beep(); openBox(r[0].rawValue); } catch (e) { busy(); toast(e.message, 1); } };
 $('typed').onsubmit = function (e) { e.preventDefault(); openBox($('code').value); };
 
-async function load() { conn(live ? 'load' : 'demo'); try { var d = await call('load', {}, 'Loading from Google Sheets…'); S.parts = d.parts; S.boxes = d.boxes; S.next = d.next || topNo() + 1; draw(); if (S.view === 'parts') show('parts'); } catch (e) { if (live) conn('bad'); toast(e.message, 1); } }
+async function load() { conn(live ? 'load' : 'demo'); try { var d = await call('load', {}, 'Loading from Google Sheets…'); S.parts = d.parts; S.boxes = d.boxes; S.next = d.next || topNo() + 1; draw(); if (S.view === 'parts') show('parts'); return true; } catch (e) { if (live) conn('bad'); toast(e.message, 1); return false; } }
 
 /* ---------- Landing page ---------- */
 var loaded = false, H = P.parts.map(function (x) { return { name: x.name, ticks: Array(x.qty).fill(true) }; });
 H[1].ticks[5] = H[4].ticks[0] = false;                   // the sample box starts with two parts missing
 function inApp(v) { try { if (v === undefined) return sessionStorage.getItem('qcApp'); sessionStorage.setItem('qcApp', v); } catch (e) {} return ''; }
-function enter(v) { $('home').hidden = $('pub').hidden = true; $('app').hidden = false; inApp('1'); show(v); if (!loaded) { loaded = true; return load(); } }
+async function enter(v) {                                 // the dashboard appears only after the Google Sheet accepts the PIN
+  if (!loaded && !(await load())) return inApp('');
+  loaded = true; $('home').hidden = true; $('app').hidden = false; inApp('1'); show(v);
+}
 function goHome() { stopCam(); $('app').hidden = true; $('home').hidden = false; inApp(''); window.scrollTo(0, 0); }
 function drawTry() {
   var n = 0, a = 0, miss = [];
@@ -665,13 +669,13 @@ function drawTry() {
 }
 $('hParts').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var i = b.dataset.i, k = b.dataset.k; H[i].ticks[k] = !H[i].ticks[k]; drawTry(); $('hParts').querySelector('[data-i="' + i + '"][data-k="' + k + '"]').focus(); };
 $('home').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) enter(b.dataset.go); });
-$('hLabel').src = label('CQ012', site());      // samples open the home page, not a real box
+$('hLabel').src = label('CQ12', site());      // samples open the home page, not a real box
 (function () { var m = qr(site()), c = document.createElement('canvas'); c.width = c.height = m.length * 4; drawQr(c.getContext('2d'), m, 0, 0, 4); $('idleQr').src = c.toDataURL(); })();
-$('hRoll').innerHTML = ['CQ011', 'CQ012', 'CQ013'].map(function (c) { return '<img alt="" src="' + label(c, site()) + '">'; }).join('');
-$('hLens').innerHTML = '<img alt="" src="' + label('CQ012', site()) + '">';
+$('hRoll').innerHTML = ['CQ11', 'CQ12', 'CQ13'].map(function (c) { return '<img alt="" src="' + label(c, site()) + '">'; }).join('');
+$('hLens').innerHTML = '<img alt="" src="' + label('CQ12', site()) + '">';
 drawTry();
 $('demo').hidden = !!live; 
-/* ---------- Public result page: ?box=CQ001 ---------- */
+/* ---------- Public result page: ?box=CQ1 ---------- */
 async function showPub(id) {
   $('home').hidden = true; $('pub').hidden = false; $('pubB').innerHTML = '<div class="verdict wait"><b>Loading ' + esc(id) + '…</b></div>';
   var h, b; try { b = await send('view', { id: id }); } catch (e) {
@@ -685,7 +689,6 @@ async function showPub(id) {
   $('pubB').innerHTML = h;
 }
 var scanned = /[?&]box=/.test(location.search) ? readCode(location.search).slice(0, 20) : '';
-$('pubGo').onclick = async function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} await enter('scan'); openBox(scanned); };
 if (scanned) showPub(scanned); else if (inApp()) enter('scan');   // a refresh keeps you in the app
 </script>
 </body>
